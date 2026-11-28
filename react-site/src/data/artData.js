@@ -2,13 +2,15 @@ export const artData = [
   {
   title: "The Water Planet",
  slug: "thewaterplanet",
-  image: "/assets/art/thewaterplanetcard.jpg",
+  image: "/assets/art/thewaterplanetcard-560.webp",
+  imageSrcSet: "/assets/art/thewaterplanetcard-360.webp 360w, /assets/art/thewaterplanetcard-560.webp 560w, /assets/art/thewaterplanetcard-800.webp 800w",
 available: true,
 },
   {
   title: "Watching the Ocean",
   slug: "watchingtheocean",
-  image: "/assets/art/watchingtheoceancard.jpg",
+  image: "/assets/art/watchingtheoceancard-560.webp",
+  imageSrcSet: "/assets/art/watchingtheoceancard-360.webp 360w, /assets/art/watchingtheoceancard-560.webp 560w, /assets/art/watchingtheoceancard-800.webp 800w",
   available: true,
 },
   {
