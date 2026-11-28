@@ -1,3 +1,5 @@
+import SiteImage from "../components/SiteImage";
+import DetailVideo from "../components/DetailVideo";
 
 import Navbar from "../components/Navbar";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -154,14 +156,10 @@ if (selectedChapter && !selectedChapter.artworkSlug) {
           <div className="art-layout">
             {selectedChapter.video && (
               <div className="art-media-column">
-                <video
+                <DetailVideo
                   className="art-video"
                   src={selectedChapter.video}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  controls
+                  eager
                 />
               </div>
             )}
@@ -252,19 +250,16 @@ if (selectedChapter && !selectedChapter.artworkSlug) {
                     onClick={() => openChapter(chapter)}
                   >
                     {chapter.image ? (
-                      <img
+                      <SiteImage
                         src={chapter.image}
                         alt={chapter.title}
-                        loading="lazy"
+                        lazy
                       />
                     ) : chapter.video ? (
-                      <video
+                      <DetailVideo
                         src={chapter.video}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
                         className="chapter-preview"
+                        controls={false}
                       />
                     ) : (
                       <div className="chapter-preview chapter-preview-placeholder">
@@ -291,14 +286,9 @@ if (selectedChapter && !selectedChapter.artworkSlug) {
               <h2>{selectedChapter.title}</h2>
 
               {selectedChapter.video && (
-                <video
+                <DetailVideo
                   className="chapter-video"
                   src={selectedChapter.video}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  controls
                 />
               )}
 

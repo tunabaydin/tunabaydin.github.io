@@ -31,6 +31,14 @@ export default function setupHeroCarousel(carousel, lang, background) {
   };
   const firstClone = clone(originals[0]);
   const lastClone = clone(originals.at(-1));
+  const previewVideo = firstClone.querySelector("video");
+  const preview = document.createElement("canvas");
+  preview.className = previewVideo.className;
+  preview.width = 960;
+  preview.height = 720;
+  previewVideo.replaceWith(preview);
+  const previewContext = preview.getContext("2d");
+
   track.prepend(lastClone);
   track.append(firstClone);
   const slides = [...track.children];
@@ -38,8 +46,7 @@ export default function setupHeroCarousel(carousel, lang, background) {
   const realIndex = (visual) => (visual + last - 1) % last;
   const videos = originals.map((slide) => slide.querySelector("video"));
   const mediaWrap = originals[0].querySelector(".hero-media-wrap");
-  const preview = firstClone.querySelector("video");
-  if (preview) preview.muted = true;
+  const heroVideo = videos[0];
   const dots = originals.map((slide, index) => {
     const dot = document.createElement("button");
     dot.type = "button";
@@ -69,6 +76,8 @@ export default function setupHeroCarousel(carousel, lang, background) {
   let manualUntil = 0;
   let portalTimer;
   let trackWidth = track.clientWidth;
+  let backgroundTimer;
+  let carouselInView = false;
 
   function scrollTarget(slide) {
     const trackRect = track.getBoundingClientRect();
@@ -101,16 +110,47 @@ export default function setupHeroCarousel(carousel, lang, background) {
 
   const pageIsVisible = () => !document.hidden && !temporarilyHidden;
 
+  function loadSource(element, preload) {
+    if (element.hasAttribute("src")) return;
+    if (preload) element.preload = preload;
+    element.src = element.dataset.src;
+  }
+
+  function prepareSlide(visual) {
+    if (!carouselInView) return;
+    slides[visual]?.querySelectorAll("img[data-src]").forEach((image) => loadSource(image));
+  }
+
+  function updatePreview() {
+    if (previewContext && heroVideo.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      previewContext.drawImage(heroVideo, 0, 0, preview.width, preview.height);
+    }
+  }
+
+  function startBackground() {
+    window.clearTimeout(backgroundTimer);
+    backgroundTimer = undefined;
+    loadSource(background, "metadata");
+    setPlayback(background, pageIsVisible() && !motion.matches);
+  }
+
   function updatePlayback() {
     const video = videos[active];
     if (!video) return;
-    setPlayback(video, pageIsVisible() && (!motion.matches || explicitVideo));
+    if (carouselInView || explicitVideo) {
+      loadSource(video, motion.matches && !explicitVideo ? "metadata" : "auto");
+    }
+    if (video.hasAttribute("src")) {
+      setPlayback(video, pageIsVisible() && (!motion.matches || explicitVideo));
+    }
     soundButton.textContent = video.muted ? "Sound" : "Mute";
     soundButton.setAttribute("aria-label", video.muted ? (motion.matches && !explicitVideo ? text.play : text.sound) : text.mute);
   }
 
   function updatePagePlayback() {
-    setPlayback(background, pageIsVisible() && !motion.matches);
+    if (background.hasAttribute("src")) {
+      setPlayback(background, pageIsVisible() && !motion.matches);
+    }
     updatePlayback();
   }
 
@@ -118,6 +158,7 @@ export default function setupHeroCarousel(carousel, lang, background) {
     if (index === active) return;
     const oldVideo = videos[active];
     if (oldVideo) {
+      updatePreview();
       oldVideo.pause();
       oldVideo.muted = true;
     }
@@ -137,6 +178,7 @@ export default function setupHeroCarousel(carousel, lang, background) {
       else dots[i].removeAttribute("aria-current");
     });
     soundButton.hidden = !videos[index];
+    prepareSlide(index + 1);
     updatePlayback();
   }
 
@@ -174,9 +216,9 @@ export default function setupHeroCarousel(carousel, lang, background) {
       select(realIndex(visual));
       return;
     }
-    if (target === slides.length - 1 && preview?.readyState && videos[0]) {
-      preview.currentTime = videos[0].currentTime;
-    }
+    prepareSlide(target);
+    if (target === 0 || target === slides.length - 1) prepareSlide(realIndex(target) + 1);
+    if (target === slides.length - 1) updatePreview();
     if (motion.matches) {
       scrollTo(target);
       settle();
@@ -213,18 +255,67 @@ export default function setupHeroCarousel(carousel, lang, background) {
     video.muted = true;
     video.volume = 0.9;
   });
+  function updateSoundPosition() {
+    if (!mediaWrap.offsetWidth) return;
+    const centeredSlideInset = (track.clientWidth - originals[0].offsetWidth) / 2;
+    const inset = centeredSlideInset + originals[0].offsetWidth - mediaWrap.offsetLeft - mediaWrap.offsetWidth;
+    carousel.style.setProperty("--hero-sound-right", `${Math.max(18, inset + 24)}px`);
+  }
+
+  function updateViewport(inView) {
+    carouselInView = inView;
+    if (inView) {
+      prepareSlide(active + 1);
+      updatePlayback();
+    }
+  }
+
+  // Give the opening clip the first network slot. The loop still appears if the
+  // clip is slow or when a section link opens below the carousel.
+  listen(heroVideo, "loadeddata", () => {
+    updatePreview();
+    startBackground();
+  });
+  listen(heroVideo, "error", startBackground);
   scrollTo(1);
   select(0);
-  setPlayback(background, pageIsVisible() && !motion.matches);
+  updateSoundPosition();
   updatePause();
+
+  let viewport;
+  const startupFrame = requestAnimationFrame(() => {
+    const rect = carousel.getBoundingClientRect();
+    const navBottom = carousel.parentElement.querySelector(".top-nav")?.getBoundingClientRect().bottom || 0;
+    updateViewport(rect.bottom > navBottom && rect.top < window.innerHeight);
+    if (carouselInView && !background.hasAttribute("src") && heroVideo.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+      backgroundTimer = window.setTimeout(startBackground, 2500);
+    } else {
+      startBackground();
+    }
+
+    if (window.IntersectionObserver) {
+      viewport = new IntersectionObserver(([entry]) => updateViewport(entry.isIntersecting), {
+        rootMargin: `-${navBottom}px 0px 0px`,
+      });
+      viewport.observe(carousel);
+    } else {
+      updateViewport(true);
+    }
+  });
 
   listen(track, "scroll", () => {
     if (Math.abs(track.scrollLeft - scrollTarget(originals[active])) <= 1 && !settling) return;
+    const visual = closestSlide();
+    prepareSlide(visual);
+    prepareSlide(realIndex(visual) + 1);
     settling = true;
     scheduleSettle();
   });
   listen(track, "pointerdown", () => {
     pointerDown = true;
+    const visual = closestSlide();
+    prepareSlide(visual - 1);
+    prepareSlide(visual + 1);
     manualUntil = performance.now() + interval;
   });
   function releasePointer() {
@@ -288,11 +379,7 @@ export default function setupHeroCarousel(carousel, lang, background) {
     updatePagePlayback();
   });
   const resize = new ResizeObserver(() => {
-    if (mediaWrap.offsetWidth) {
-      const centeredSlideInset = (track.clientWidth - originals[0].offsetWidth) / 2;
-      const inset = centeredSlideInset + originals[0].offsetWidth - mediaWrap.offsetLeft - mediaWrap.offsetWidth;
-      carousel.style.setProperty("--hero-sound-right", `${Math.max(18, inset + 24)}px`);
-    }
+    updateSoundPosition();
     if (trackWidth === track.clientWidth) return;
     trackWidth = track.clientWidth;
     // Preserve the committed slide across width changes and cancel old targets.
@@ -325,6 +412,9 @@ export default function setupHeroCarousel(carousel, lang, background) {
   return () => {
     listeners.abort();
     resize.disconnect();
+    cancelAnimationFrame(startupFrame);
+    viewport?.disconnect();
+    window.clearTimeout(backgroundTimer);
     carousel.style.removeProperty("--hero-sound-right");
     window.clearInterval(timer);
     window.clearTimeout(settleTimer);

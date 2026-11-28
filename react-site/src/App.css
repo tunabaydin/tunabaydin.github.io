@@ -57,7 +57,7 @@ body:has(> #root > .top-nav) {
 
 .hero-media-wrap {
   position: relative;
-  width: fit-content;
+  width: calc(var(--hero-height) * 4 / 3);
   height: 100%;
   margin: 0 auto;
 }

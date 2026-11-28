@@ -8,7 +8,7 @@ const labels = {
   no: { region: "Bildekarusell", previous: "Forrige bilde", next: "Neste bilde", goTo: "Gå til bilde" },
 };
 
-export default function ProjectImageCarousel({ images = [], showDots = false, disclosureHref }) {
+export default function ProjectImageCarousel({ images = [], showDots = false, disclosureHref, lazy = false }) {
   const { lang } = useParams();
   const text = labels[lang] || labels.en;
   const [activeIndex, setActiveIndex] = useState(0);
@@ -72,6 +72,7 @@ export default function ProjectImageCarousel({ images = [], showDots = false, di
           {...images[activeIndex]}
           className="photo-img project-image-carousel-image"
           disclosureHref={disclosureHref}
+          lazy={lazy && activeIndex === 0}
         />
 
         {images.length > 1 && (
