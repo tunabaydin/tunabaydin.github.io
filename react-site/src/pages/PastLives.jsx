@@ -125,7 +125,7 @@ if (selectedChapter && !selectedChapter.artworkSlug) {
       <div
         className="bg-image"
         style={{
-          backgroundImage: "url('/assets/pastlives/cave.png')",
+          backgroundImage: "url('/assets/pastlives/cave.webp')",
         }}
       />
 
@@ -192,7 +192,7 @@ if (selectedChapter && !selectedChapter.artworkSlug) {
       <div
         className="bg-image"
         style={{
-          backgroundImage: "url('/assets/pastlives/cave.png')",
+          backgroundImage: "url('/assets/pastlives/cave.webp')",
         }}
       />
 
