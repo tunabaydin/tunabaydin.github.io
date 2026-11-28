@@ -1,3 +1,5 @@
+import SiteImage from "../components/SiteImage";
+import DetailVideo from "../components/DetailVideo";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -100,7 +102,7 @@ const backToChapters = {
   <div className="art-layout">
     <div className="art-media-column">
       <div className="art-image">
-        <img
+        <SiteImage
           src={artworkDetails.mediaColumn[0].src}
           alt={artworkDetails.mediaColumn[0].alt}
         />
@@ -125,7 +127,8 @@ const backToChapters = {
       </div>
 
       <div className="art-image">
-        <img
+        <SiteImage
+          lazy
           src={artworkDetails.mediaColumn[1].src}
           alt={artworkDetails.mediaColumn[1].alt}
         />
@@ -135,19 +138,10 @@ const backToChapters = {
         {artworkDetails.mediaColumn[2].text}
       </p>
 
-      <video
+      <DetailVideo
         className="art-video art-video--jupiter"
-        autoPlay
-        loop
-        muted
-        playsInline
-        controls
-      >
-        <source
-          src={artworkDetails.mediaColumn[3].src}
-          type="video/mp4"
-        />
-      </video>
+        src={artworkDetails.mediaColumn[3].src}
+      />
     </div>
   </div>
 ) : (
@@ -158,28 +152,22 @@ const backToChapters = {
                 if (item.type === "image") {
                   return (
                     <div className="art-image" key={index}>
-                      <img src={item.src} alt={item.alt || artwork.title} />
+                      <SiteImage src={item.src} alt={item.alt || artwork.title} lazy={index !== 0} />
                     </div>
                   );
                 }
 
                 if (item.type === "video") {
                   return (
-                    <video
+                    <DetailVideo
                       className={
                         slug === "abduction"
                           ? "art-video art-video--desktop-frame"
                           : "art-video"
                       }
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      controls
                       key={index}
-                    >
-                      <source src={item.src} type="video/mp4" />
-                    </video>
+                      src={item.src}
+                    />
                   );
                 }
 
@@ -220,7 +208,7 @@ const backToChapters = {
           className="art-image abduction-decoration"
           key={index}
         >
-          <img src={item.src} alt={item.alt || artwork.title} />
+          <SiteImage src={item.src} alt={item.alt || artwork.title} lazy />
         </div>
       ) : null
     )}
@@ -240,7 +228,7 @@ const backToChapters = {
   artworkDetails?.extraMedia?.map((item, index) =>
     item.type === "image" ? (
       <div className="art-image waterplanet-decoration" key={index}>
-        <img src={item.src} alt={item.alt || artwork.title} />
+        <SiteImage src={item.src} alt={item.alt || artwork.title} lazy />
       </div>
     ) : null
   )}
@@ -259,24 +247,18 @@ const backToChapters = {
               {artworkDetails.extraMedia.map((item, index) => {
                 if (item.type === "video") {
                   return (
-                    <video
+                    <DetailVideo
                       className="art-video"
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      controls
                       key={index}
-                    >
-                      <source src={item.src} type="video/mp4" />
-                    </video>
+                      src={item.src}
+                    />
                   );
                 }
 
                 if (item.type === "image") {
                   return (
                     <div className="art-image" key={index}>
-                      <img src={item.src} alt={item.alt || artwork.title} />
+                      <SiteImage src={item.src} alt={item.alt || artwork.title} lazy />
                     </div>
                   );
                 }
@@ -287,7 +269,7 @@ const backToChapters = {
                       <div>
                         {item.left.map((image, imageIndex) => (
                           <div className="art-image" key={imageIndex}>
-                            <img src={image.src} alt={image.alt || artwork.title} />
+                            <SiteImage lazy src={image.src} alt={image.alt || artwork.title} />
                           </div>
                         ))}
                       </div>
@@ -295,7 +277,7 @@ const backToChapters = {
                       <div>
                         {item.right.map((image, imageIndex) => (
                           <div className="art-image" key={imageIndex}>
-                            <img src={image.src} alt={image.alt || artwork.title} />
+                            <SiteImage lazy src={image.src} alt={image.alt || artwork.title} />
                           </div>
                         ))}
                       </div>
@@ -308,7 +290,7 @@ const backToChapters = {
                     <div className="art-detail-row" key={index}>
                       {item.images.map((image, imageIndex) => (
                         <div className="art-image" key={imageIndex}>
-                          <img src={image.src} alt={image.alt || artwork.title} />
+                          <SiteImage lazy src={image.src} alt={image.alt || artwork.title} />
                         </div>
                       ))}
                     </div>

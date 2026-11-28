@@ -1,14 +1,16 @@
+import SiteImage from "./SiteImage";
 import AiDisclosureBadge from "./AiDisclosureBadge";
 
 export default function ProjectImage({
   src,
   alt,
   className,
+  lazy,
   aiGenerated,
   hasEmbeddedAiStamp,
   disclosureHref,
 }) {
-  const image = <img className={className} src={src} alt={alt} />;
+  const image = <SiteImage className={className} src={src} alt={alt} lazy={lazy} />;
 
   if (!aiGenerated || hasEmbeddedAiStamp || !disclosureHref) return image;
 

@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import SiteImage from "../components/SiteImage";
+import { useLayoutEffect, useRef } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { siteContent } from "../content/siteContent";
 import pastLivesVideo from "../../../assets/pastlives/pastlivesnewsmall.mp4";
@@ -20,38 +21,35 @@ export default function Home() {
 
   const carouselRef = useRef(null);
   const backgroundRef = useRef(null);
+  const hasAligned = useRef(false);
 
-  useEffect(() => setupHeroCarousel(carouselRef.current, lang, backgroundRef.current), [lang]);
-
-  useEffect(() => {
-    if (!location.hash) {
-      window.scrollTo({ top: 0, behavior: "auto" });
+  useLayoutEffect(() => {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target) {
+      hasAligned.current = true;
+      if (!location.hash) window.scrollTo({ top: 0, behavior: "instant" });
+      return;
     }
-  }, [location.hash]);
 
-  useEffect(() => {
-    if (!location.hash) return;
+    const initial = !hasAligned.current;
+    const smooth = !initial && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: smooth ? "smooth" : "instant" });
+    if (!initial) return;
 
-    const id = location.hash.slice(1);
-
-    const scrollToSection = () => {
-      const element = document.getElementById(id);
-      if (!element) return;
-
-      element.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
-    };
-
-    const timeoutId = window.setTimeout(scrollToSection, 50);
-
-    return () => window.clearTimeout(timeoutId);
+    // Carousel setup and fixed elements can change the section position in the same commit.
+    const frame = requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior: "instant" });
+      hasAligned.current = true;
+    });
+    return () => cancelAnimationFrame(frame);
   }, [location.hash, lang]);
+
+  useLayoutEffect(() => setupHeroCarousel(carouselRef.current, lang, backgroundRef.current), [lang]);
 
   return (
     <>
       <div className="bg-video">
-        <video ref={backgroundRef} loop muted playsInline>
-          <source src="/assets/background.mp4" type="video/mp4" />
-        </video>
+        <video ref={backgroundRef} data-src="/assets/background.mp4" loop muted playsInline preload="none" />
       </div>
 
       <Navbar />
@@ -62,9 +60,7 @@ export default function Home() {
           <a className="hero-link" href={`/${lang}/pastlives`} aria-label="Past Lives" />
 
             <div className="hero-media-wrap">
-              <video className="hero-media" loop muted playsInline preload="auto">
-                <source src={pastLivesVideo} type="video/mp4" />
-              </video>
+              <video className="hero-media" data-src={pastLivesVideo} loop muted playsInline preload="none" />
 
               <AiDisclosureBadge
                 className="hero-image-ai-disclosure"
@@ -117,9 +113,10 @@ export default function Home() {
                   {hero.nameImages && (
                     <div className="tona-gallery">
                       {hero.nameImages.map((src, index) => (
-                        <img
+                        <SiteImage
                           key={index}
                           src={src}
+                          carousel
                           alt={`Tona cup ${index + 1}`}
                           className="tona-gallery-image"
                         />
@@ -138,8 +135,9 @@ export default function Home() {
     <div className="card etsy-card">
       <h1>{hero.workTitle}</h1>
 
-      <img
+      <SiteImage
         src="/assets/art/emulsiondecoration.jpg"
+        carousel
         alt="Emulsion fine art print"
         className="etsy-feature-image"
       />

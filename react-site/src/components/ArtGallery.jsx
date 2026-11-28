@@ -1,8 +1,10 @@
 import { artData } from "../data/artData";
-import { useParams } from "react-router-dom";
+import GalleryImage from "./GalleryImage";
+import { useLocation, useParams } from "react-router-dom";
 import { siteContent } from "../content/siteContent";
 export default function ArtGallery() {
   const { lang } = useParams();
+  const { hash } = useLocation();
   const content = siteContent[lang] || siteContent.en;
   const currentLang = lang || "en";
   return (
@@ -10,16 +12,17 @@ export default function ArtGallery() {
       <h1 className="section-title">{content.sections.art}</h1>
 
       <div className="gallery">
-        {artData.map((artwork) => (
+        {artData.map((artwork, index) => (
           <a
             key={artwork.slug}
             className="gallery-item"
             href={`/${currentLang}/${artwork.slug}/`}
           >
-            <div
+            <GalleryImage
               className="gallery-cover"
-              style={{ backgroundImage: `url(${artwork.image})` }}
-            ></div>
+              src={artwork.image}
+              priority={hash === "#home-art" && index < 4}
+            />
 
             <div className="gallery-title">
               <span className="title-text">{artwork.title}</span>

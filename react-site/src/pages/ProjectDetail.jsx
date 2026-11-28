@@ -1,3 +1,5 @@
+import SiteImage from "../components/SiteImage";
+import DetailVideo from "../components/DetailVideo";
 import { useEffect } from "react";
 import { useLocation, useParams, Navigate, useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
@@ -287,10 +289,10 @@ return matchesFilter && matchesSearch;
         className="recipe-grid-card"
         onClick={() => openRecipe(row)}
       >
-        <img
+        <SiteImage
           src={row.image || row.images?.[0]?.src}
           alt={getLocalizedText(row.title)}
-          loading="lazy"
+          lazy
         />
         <div className="recipe-grid-card-content">
           <h3>{getLocalizedText(row.title)}</h3>
@@ -328,20 +330,22 @@ return matchesFilter && matchesSearch;
                     : "photo-media"}
                 >
                   {row.type === "carousel" ? (
-                    <ProjectImageCarousel images={row.images} showDots={row.showDots} />
+                    <ProjectImageCarousel images={row.images} showDots={row.showDots} lazy={index !== 0} />
                   ) : row.images ? (
                     row.images.map((image, imageIndex) => (
-                      <img
+                      <SiteImage
                         className="photo-img"
                         key={imageIndex}
+                        lazy={index !== 0 || imageIndex !== 0}
                         src={image.src}
                         alt={image.alt}
                       />
                     ))
                   ) : (
-                    <img
+                    <SiteImage
                       className="photo-img"
                       src={row.image}
+                      lazy={index !== 0}
                       alt={row.imageAlt}
                     />
                   )}
@@ -427,10 +431,10 @@ return matchesFilter && matchesSearch;
 <p>{recipeText.method}</p>
 
 {row.foragingImage && (
-  <img
+  <SiteImage
     src={row.foragingImage}
     alt="Wild mushrooms collected in Norway"
-    loading="lazy"
+    lazy
     className="recipe-foraging-image"
   />
 )}
@@ -458,15 +462,7 @@ return matchesFilter && matchesSearch;
                   )}
 
                   {row.video && (
-                    <video
-                      className="photo-video"
-                      src={row.video}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      controls
-                    />
+                    <DetailVideo key={row.video} className="photo-video" src={row.video} />
                   )}
                   {row.audio && (
                     <audio
@@ -511,7 +507,7 @@ return matchesFilter && matchesSearch;
                   />
                 ) : (
                   project.leftImages.map((image, index) => (
-                    <ProjectImage key={index} {...image} disclosureHref={dreamDisclosureHref} />
+                    <ProjectImage key={index} {...image} lazy={index !== 0} disclosureHref={dreamDisclosureHref} />
                   ))
                 )}
               </div>
@@ -528,7 +524,7 @@ return matchesFilter && matchesSearch;
                 {!project.useCarousel && (
                   <div className="dream-stack">
                     {project.rightImages.map((image, index) => (
-                      <ProjectImage key={index} {...image} disclosureHref={dreamDisclosureHref} />
+                      <ProjectImage key={index} {...image} lazy disclosureHref={dreamDisclosureHref} />
                     ))}
                   </div>
                 )}
@@ -541,6 +537,7 @@ return matchesFilter && matchesSearch;
                   <div className="dream-additional-section" key={index}>
                     <div className="dream-additional-media">
                       <ProjectImage
+                        lazy
                         src={section.image}
                         alt={section.imageAlt}
                         aiGenerated={section.aiGenerated}
