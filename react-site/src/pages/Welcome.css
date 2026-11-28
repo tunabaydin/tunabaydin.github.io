@@ -11,11 +11,13 @@
 }
 
 .welcome-background {
-  position: absolute;
+  position: fixed;
   inset: 0;
   background-size: cover;
   background-position: center;
   animation: cosmic-drift 20s linear infinite alternate;
+  filter: blur(0);
+  transition: filter 420ms ease;
   z-index: -2;
 }
 
@@ -29,7 +31,7 @@
 }
 
 .welcome-overlay {
-  position: absolute;
+  position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.35);
   z-index: -1;
@@ -105,12 +107,6 @@
   left: 24px;
   font-size: 0.8rem;
   color: rgba(255, 255, 255, 0.8);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .welcome-background {
-    animation: none;
-  }
 }
 
 /* ===== WELCOME NAVIGATION ===== */
@@ -274,5 +270,147 @@
   .welcome-image-title {
     font-size: 0.8rem;
     margin-bottom: 3px;
+  }
+}
+.welcome-page[data-profile-open] .welcome-background {
+  animation-play-state: paused;
+  filter: blur(12px);
+}
+
+.welcome-about-trigger {
+  position: relative;
+}
+
+.welcome-about-trigger::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 20px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 280ms ease;
+}
+
+.welcome-about-trigger[aria-expanded="true"]::after {
+  transform: translateY(-30%) rotate(225deg);
+}
+
+.welcome-about-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 280ms ease, opacity 230ms ease;
+}
+
+.welcome-page[data-profile-open] .welcome-about-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.welcome-about-links {
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.welcome-about-links a {
+  margin-top: 8px;
+  padding: 11px 8px;
+  min-height: 44px;
+  font-size: 0.95em;
+  display: grid;
+  place-items: center;
+}
+
+.welcome-options :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+@media (max-width: 600px), (max-height: 740px) {
+  .welcome-page {
+    overflow-y: auto;
+  }
+
+  .welcome-about-trigger::after {
+    inset-inline-end: 14px;
+  }
+}
+
+@media (max-height: 740px) and (min-width: 601px) {
+  .welcome-page {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .welcome-languages,
+  .welcome-credit {
+    position: relative;
+    inset: auto;
+  }
+
+  .welcome-languages {
+    align-self: flex-end;
+  }
+
+  .welcome-credit {
+    align-self: flex-start;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .welcome-content h1 {
+    font-size: 2.5rem;
+    margin-bottom: 8px;
+  }
+
+  .welcome-content p,
+  .welcome-name {
+    margin-bottom: 14px;
+  }
+
+  .welcome-options {
+    gap: 8px;
+  }
+
+  .welcome-options :is(a, button) {
+    padding: 10px 24px;
+  }
+}
+
+@media (min-width: 601px) and (max-height: 480px) and (orientation: landscape) {
+  .welcome-content {
+    width: 100%;
+    max-width: 900px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: 20px;
+  }
+
+  .welcome-options {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-background {
+    animation: none;
+  }
+
+  .welcome-background,
+  .welcome-about-panel,
+  .welcome-about-trigger::after,
+  .welcome-options :is(a, button) {
+    transition: none;
   }
 }
