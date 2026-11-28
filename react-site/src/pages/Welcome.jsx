@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { languageTags, localizedLocation } from "../locales";
 import { spaceImages } from "../data/spaceImages";
+import { profileLabels } from "./profileLabels";
 import "./Welcome.css";
 
 const labels = {
@@ -36,6 +37,33 @@ export default function Welcome() {
   const location = useLocation();
   const currentLang = labels[lang] ? lang : "en";
   const text = labels[currentLang];
+  const profile = profileLabels[currentLang];
+  const submenuId = useId();
+  const aboutRef = useRef(null);
+  const triggerRef = useRef(null);
+  const [menuMode, setMenuMode] = useState(null);
+  const menuOpen = menuMode !== null;
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function dismissOutside(event) {
+      if (!aboutRef.current.contains(event.target)) setMenuMode(null);
+    }
+
+    function dismissWithEscape(event) {
+      if (event.key !== "Escape") return;
+      if (aboutRef.current.contains(document.activeElement)) triggerRef.current.focus();
+      setMenuMode(null);
+    }
+
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("keydown", dismissWithEscape);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("keydown", dismissWithEscape);
+    };
+  }, [menuOpen]);
 
   const [spaceIndex, setSpaceIndex] = useState(
     () => Math.floor(Math.random() * spaceImages.length)
@@ -50,7 +78,7 @@ export default function Welcome() {
   };
 
   return (
-    <main className="welcome-page">
+    <main className="welcome-page" data-profile-open={menuOpen ? "" : undefined}>
       <div
         key={space.src}
         className="welcome-background"
@@ -72,60 +100,80 @@ export default function Welcome() {
       </nav>
 
       <div className="welcome-content">
-        <div className="welcome-name">Tuna Baydin</div>
+        <div className="welcome-heading">
+          <div className="welcome-name">Tuna Baydin</div>
+          <h1>{text.welcome}</h1>
+          <p>{text.question}</p>
+        </div>
 
-        <h1>{text.welcome}</h1>
-        <p>{text.question}</p>
+        <div
+          className="welcome-options"
+          onPointerLeave={(event) => {
+            if (event.pointerType !== "mouse") return;
+            const childHasFocus = aboutRef.current.querySelector(".welcome-about-panel :focus-visible");
+            setMenuMode((mode) => mode === "hover" ? (childHasFocus ? "manual" : null) : mode);
+          }}
+        >
+          <div
+            ref={aboutRef}
+            className="welcome-about"
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse") setMenuMode((mode) => mode || "hover");
+            }}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setMenuMode(null);
+            }}
+          >
+            <button
+              ref={triggerRef}
+              className="welcome-about-trigger"
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls={submenuId}
+              onClick={(event) => {
+                const activation = event.nativeEvent.pointerType === "mouse" ? "hover" : "manual";
+                setMenuMode((mode) => {
+                  if (mode === "hover") return activation;
+                  return mode ? null : activation;
+                });
+              }}
+            >
+              {text.about}
+            </button>
+            <div id={submenuId} className="welcome-about-panel" inert={!menuOpen}>
+              <div className="welcome-about-links">
+                <Link to={`/${currentLang}#home-artist`}>{profile.artist}</Link>
+                <Link to={`/${currentLang}/scientist/`}>{profile.scientist}</Link>
+              </div>
+            </div>
+          </div>
 
-       <div className="welcome-options">
-  <Link to={`/${currentLang}#home-art`}>
-    {text.art}
-  </Link>
-
-  <Link to={`/${currentLang}#home-artist`}>
-    {text.about}
-  </Link>
-
-  <Link to={`/${currentLang}`}>
-    {text.explore}
-  </Link>
-
-  <button type="button" onClick={nextSpace}>
-    {text.another}
-  </button>
-</div>
+          <Link to={`/${currentLang}#home-art`}>{text.art}</Link>
+          <Link to={`/${currentLang}`}>{text.explore}</Link>
+          <button type="button" onClick={nextSpace}>{text.another}</button>
+        </div>
       </div>
 
       <div className="welcome-credit">
-  <div className="welcome-image-title">
-    {space.title}
-  </div>
+        <div className="welcome-image-title">{space.title}</div>
 
-  <a
-    href={space.source}
-    target="_blank"
-    rel="noopener noreferrer"
-  >
-    {space.credit}
-  </a>
+        <a href={space.source} target="_blank" rel="noopener noreferrer">
+          {space.credit}
+        </a>
 
-  {space.acknowledgement && (
-    <div>
-      Acknowledgement: {space.acknowledgement}
-    </div>
-  )}
+        {space.acknowledgement && <div>Acknowledgement: {space.acknowledgement}</div>}
 
-  <div className="welcome-license">
-    <a
-      href="https://creativecommons.org/licenses/by/4.0/"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      CC BY 4.0
-    </a>
-    {" · Animated and darkened for display"}
-  </div>
-</div>
+        <div className="welcome-license">
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            CC BY 4.0
+          </a>
+          {" · Animated and darkened for display"}
+        </div>
+      </div>
     </main>
   );
 }
