@@ -142,7 +142,7 @@ export default function Welcome() {
             </button>
             <div id={submenuId} className="welcome-about-panel" inert={!menuOpen}>
               <div className="welcome-about-links">
-                <Link to={`/${currentLang}#home-artist`}>{profile.artist}</Link>
+                <Link to={`/${currentLang}/artist/`}>{profile.artist}</Link>
                 <Link to={`/${currentLang}/scientist/`}>{profile.scientist}</Link>
               </div>
             </div>

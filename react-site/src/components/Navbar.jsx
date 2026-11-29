@@ -29,7 +29,7 @@ function NavLinks({ lang }) {
       id: "about",
       label: nav.about,
       items: [
-        { href: home + "#home-artist", label: nav.artist },
+        { href: home + "artist/", label: nav.artist },
         { href: home + "scientist/", label: profileLabels[lang].scientist },
         { href: home + "about-website/", label: nav.aboutWebsite, divider: true },
       ],

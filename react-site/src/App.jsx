@@ -6,6 +6,7 @@ import { redirectForLocation, supportedPaths } from "./siteRoutes";
 import Home from "./pages/Home";
 import Welcome from "./pages/Welcome";
 import AboutWebsite from "./pages/AboutWebsite";
+import Artist from "./pages/Artist";
 import Scientist from "./pages/Scientist";
 import PastLives from "./pages/PastLives";
 import DetailRouter from "./pages/DetailRouter";
@@ -67,6 +68,7 @@ function App() {
       <Route path="/:lang" element={<LocalizedRoutes />}>
         <Route index element={<Home />} />
         <Route path="welcome" element={<Welcome />} />
+        <Route path="artist" element={<Artist />} />
         <Route path="scientist" element={<Scientist />} />
         <Route path="about-website" element={<AboutWebsite />} />
         <Route path="pastlives" element={<PastLives />} />

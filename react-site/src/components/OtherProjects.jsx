@@ -10,7 +10,7 @@ export default function OtherProjects() {
   const currentLang = lang || "en";
   return (
     <section id="home-projects">
-      <h1 className="section-title">{content.sections.projects}</h1>
+      <h3 className="section-title">{content.sections.projects}</h3>
 
       <div className="gallery">
         {otherProjectsData.map((project, index) => (

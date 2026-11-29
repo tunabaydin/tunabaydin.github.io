@@ -19,7 +19,7 @@ export default function ArtGallery() {
   const currentLang = lang || "en";
   return (
     <section id="home-art">
-      <h1 className="section-title">{content.sections.art}</h1>
+      <h3 className="section-title">{content.sections.art}</h3>
 
       <div className="gallery">
         {artData.map((artwork, index) => (

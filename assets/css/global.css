@@ -35,8 +35,8 @@ html, body {
   text-align: left; /* keep */
 }
 
-/* Home ARTIST box (cloned from artist.html) should match contact.html box style */
-#home-artist .wrap{
+/* Artist profile panel */
+#artist-profile .wrap{
   max-width: 800px;
   margin: 6rem auto;
   padding: 48px;
@@ -76,13 +76,13 @@ html, body {
   font-size: 0.98rem;
 }
 
-/* HOME: Make Artist text color match contact.html */
-#home-artist p { color: #111; }
-#home-artist a { color: #0077cc; text-decoration: none; }
+/* Artist profile text and links */
+#artist-profile p { color: #111; }
+#artist-profile a { color: #0077cc; text-decoration: none; }
 
 /* Uniform typography inside those two boxes (title + text sizes follow the template) */
 #home-contact h1,
-#home-artist h1{
+#artist-profile h1{
   font-size: 36px;
   margin: 0 0 1rem;
 }
@@ -91,7 +91,7 @@ html, body {
 #home-contact a { color: #0077cc; text-decoration: none; }
 
 #home-contact p,
-#home-artist p{
+#artist-profile p{
   font-size: 20px;
   line-height: 1.6;
   margin: 0 0 1rem;
@@ -99,18 +99,18 @@ html, body {
 }
 
 /* Keep portrait centered in Artist (same behavior as now) */
-#home-artist .portrait{ text-align: center; }
+#artist-profile .portrait{ text-align: center; }
 
 /* Mobile: match contact.html spacing */
 @media (max-width: 720px){
   #home-contact .card,
-  #home-artist .wrap{
+  #artist-profile .wrap{
     margin: 4rem 1.2rem;
     padding: 32px;
   }
 
   #home-contact h1,
-  #home-artist h1{
+  #artist-profile h1{
     font-size: 32px;
   }
 
