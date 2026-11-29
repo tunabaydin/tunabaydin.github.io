@@ -7,9 +7,8 @@ import AiDisclosureBadge from "../components/AiDisclosureBadge";
 import Navbar from "../components/Navbar";
 import ArtGallery from "../components/ArtGallery";
 import OtherProjects from "../components/OtherProjects";
-import ArtistSection from "../components/ArtistSection";
+import HomeAbout from "../components/HomeAbout";
 import ContactSection from "../components/ContactSection";
-import BooksSection from "../components/BooksSection";
 import Footer from "../components/Footer";
 import setupHeroCarousel from "../components/setupHeroCarousel";
 
@@ -187,11 +186,15 @@ export default function Home() {
         </div>
       </section>
 
-      <ArtGallery />
-      <OtherProjects />
-      <ArtistSection />
+      <section className="home-creative" aria-labelledby="home-creative-title">
+        <h2 id="home-creative-title" className="section-title">{content.nav.creative}</h2>
+        <ArtGallery />
+        <OtherProjects />
+      </section>
+      <HomeAbout lang={lang} labels={content.nav} />
       <ContactSection />
-      <BooksSection />
+      {/* Replace this legacy anchor with BooksSection when restoring it. */}
+      <span id="home-books" aria-hidden="true" />
       <Footer />
     </>
   );

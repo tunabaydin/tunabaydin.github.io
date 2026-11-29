@@ -11,7 +11,7 @@ const detailSlugs = [
 export const supportedPaths = new Set([
   "/",
   ...languages.flatMap((lang) =>
-    ["", "welcome/", "scientist/", "about-website/", "pastlives/", ...detailSlugs.map((slug) => `${slug}/`)]
+    ["", "welcome/", "artist/", "scientist/", "about-website/", "pastlives/", ...detailSlugs.map((slug) => `${slug}/`)]
       .map((suffix) => `/${lang}/${suffix}`),
   ),
 ]);
@@ -19,7 +19,6 @@ export const supportedPaths = new Set([
 // Historical files verified in the repository's original HTML site.
 const sections = {
   art: "home-art",
-  artist: "home-artist",
   contact: "home-contact",
   otherprojects: "home-projects",
 };
@@ -45,6 +44,8 @@ for (const lang of languages) {
   legacyAliases.set(`/index${suffix}.html`, home);
   legacyAliases.set(`${home}index.html`, home);
   legacyAliases.set(`/pastlives${suffix}.html`, `${home}pastlives/`);
+  legacyAliases.set(`/artist${suffix}.html`, `${home}artist/`);
+  legacyAliases.set(`${home}artist/index.html`, `${home}artist/`);
 
   for (const [slug, anchor] of Object.entries(sections)) {
     const target = `${home}#${anchor}`;
@@ -77,6 +78,17 @@ export function redirectForLocation({ pathname, search, hash }) {
   let destination = legacyAliases.get(pathname) || legacyAliases.get(`${pathname}/`);
   if (pathname === "/") {
     destination = homeAnchors.has(hash) ? "/en/" : "/en/welcome";
+  }
+  if (hash === "#home-artist") {
+    const path = destination || pathname;
+    const homeLanguage = /^\/([a-z]{2})\/?$/i.exec(path)?.[1].toLowerCase();
+    if (homeLanguage) {
+      const lang = Object.hasOwn(languageTags, homeLanguage) ? homeLanguage : "en";
+      return { pathname: `/${lang}/artist/`, search, hash: "" };
+    }
+    if (/^\/(en|tr|no)\/artist\/$/.test(path)) {
+      return { pathname: path, search, hash: "" };
+    }
   }
   if (!destination && returningHome && isHome(pathname)) destination = pathname;
   if (!destination) return null;

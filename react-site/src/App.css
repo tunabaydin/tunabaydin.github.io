@@ -65,7 +65,6 @@ body:has(> #root > .top-nav) {
 #top,
 #home-art,
 #home-projects,
-#home-artist,
 #home-contact,
 #home-books {
   scroll-margin-top: var(--anchor-offset);
@@ -91,9 +90,9 @@ body:has(> #root > .top-nav) {
 }
 
 .hero-carousel,
-#home-art,
-#home-projects,
-#home-artist,
+.home-creative,
+.home-about,
+#artist-profile,
 #home-contact,
 #home-books {
   position: relative;
@@ -447,17 +446,16 @@ body:has(> #root > .top-nav) {
 
 /* Homepage cards share the mobile gutters and readable line lengths of detail pages. */
 @media (max-width: 800px) {
-  #root > #home-artist,
+  #root > #artist-profile,
   #root > #home-contact,
-  #root > #home-art,
-  #root > #home-projects {
+  #root > .home-creative {
     --home-gutter: clamp(12px, 4vw, 24px);
     --home-card-padding: clamp(16px, 5vw, 36px);
     --home-heading-size: clamp(1.5rem, 5vw, 2rem);
     --home-body-size: clamp(0.975rem, 2.3vw, 1.075rem);
   }
 
-  #root #home-artist .wrap,
+  #root #artist-profile .wrap,
   #root #home-contact .card {
     box-sizing: border-box;
     width: calc(100% - 2 * var(--home-gutter));
@@ -467,30 +465,32 @@ body:has(> #root > .top-nav) {
     border-radius: 18px;
   }
 
-  #root #home-artist h1,
-  #root #home-contact h1,
-  #root #home-art .section-title,
-  #root #home-projects .section-title {
+  #root > .home-about + #home-contact .card {
+    margin-bottom: max(clamp(32px, 7vw, 60px), calc(var(--footer-height, 0px) + 8px));
+  }
+
+  #root #artist-profile h1,
+  #root #home-contact h1 {
     font-size: var(--home-heading-size);
     line-height: 1.18;
   }
 
-  #root #home-artist p,
+  #root #artist-profile p,
   #root #home-contact p {
     font-size: var(--home-body-size);
     line-height: 1.55;
     margin: 0 0 0.75rem;
   }
 
-  #root #home-artist p:last-child {
+  #root #artist-profile p:last-child {
     margin-bottom: 0;
   }
 
-  #root #home-artist .portrait {
+  #root #artist-profile .portrait {
     margin: 0 0 16px;
   }
 
-  #root #home-artist .portrait img {
+  #root #artist-profile .portrait img {
     display: block;
     width: clamp(148px, 48vw, 248px);
     max-width: 100%;
@@ -620,5 +620,83 @@ body:has(> #root > .top-nav) {
   #root .hero-carousel .hero-pastlives-cta {
     animation: none;
     opacity: 0.82;
+  }
+}
+
+#home-creative-title,
+#home-about-title {
+  font-size: clamp(2rem, 4vw, 2.7rem);
+}
+
+.home-creative h3.section-title {
+  margin-top: 24px;
+  font-size: clamp(1.4rem, 3vw, 1.85rem);
+  line-height: 1.18;
+}
+
+.home-about-grid {
+  width: min(100% - 2rem, 56rem);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 2.5vw, 24px);
+}
+
+.home-about .gallery-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-about .gallery-cover {
+  aspect-ratio: 4 / 3;
+  object-position: center 35%;
+}
+
+.home-about .gallery-title {
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.home-about .gallery-item:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 3px;
+}
+
+#home-books {
+  display: block;
+}
+
+.artist-background {
+  background-image: url("/assets/backgroundphoto_1920x1080.jpg");
+}
+
+#artist-profile {
+  display: flow-root;
+  padding-bottom: var(--footer-height, 0px);
+}
+
+@media (max-width: 480px) {
+  .home-about-grid {
+    max-width: 20rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 481px) and (max-width: 800px) and (max-height: 480px) and (orientation: landscape) {
+  #home-about-title {
+    margin-bottom: 14px;
+  }
+
+  .home-about .gallery-cover {
+    aspect-ratio: 5 / 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-about .gallery-item {
+    transform: none;
+    transition: none;
   }
 }
