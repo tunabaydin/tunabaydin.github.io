@@ -5,6 +5,8 @@ import { languageTags, localizedLocation } from "./locales";
 import { redirectForLocation, supportedPaths } from "./siteRoutes";
 import Home from "./pages/Home";
 import Welcome from "./pages/Welcome";
+import Navbar from "./components/Navbar";
+import AboutWebsitePlaceholder from "./pages/AboutWebsitePlaceholder";
 import ScientistPlaceholder from "./pages/ScientistPlaceholder";
 import PastLives from "./pages/PastLives";
 import DetailRouter from "./pages/DetailRouter";
@@ -66,7 +68,8 @@ function App() {
       <Route path="/:lang" element={<LocalizedRoutes />}>
         <Route index element={<Home />} />
         <Route path="welcome" element={<Welcome />} />
-        <Route path="scientist" element={<ScientistPlaceholder />} />
+        <Route path="scientist" element={<><Navbar /><ScientistPlaceholder /></>} />
+        <Route path="about-website" element={<AboutWebsitePlaceholder />} />
         <Route path="pastlives" element={<PastLives />} />
         <Route path=":slug" element={<DetailRouter missingPage={<NotFound />} />} />
         <Route path="*" element={<NotFound />} />

@@ -75,6 +75,9 @@ books: {
       },
       nav: {
         home: "Home",
+        creative: "Creative",
+        about: "About",
+        aboutWebsite: "About this website",
         art: "Art",
         projects: "Other Projects",
         artist: "Artist",
@@ -185,6 +188,9 @@ books: {
     },
     nav: {
     home: "Ana Sayfa",
+    creative: "Yaratıcı Çalışmalar",
+    about: "Hakkında",
+    aboutWebsite: "Bu site hakkında",
     art: "Sanat",
     projects: "Diğer Projeler",
     artist: "Sanatçı",
@@ -295,8 +301,11 @@ books: {
     },
     nav: {
     home: "Hjem",
+    creative: "Kreativt arbeid",
+    about: "Om",
+    aboutWebsite: "Om nettsiden",
     art: "Kunst",
-    projects: "Andre Prosjekter",
+    projects: "Andre prosjekter",
     artist: "Kunstner",
     contact: "Kontakt",
     },

@@ -11,7 +11,7 @@ const detailSlugs = [
 export const supportedPaths = new Set([
   "/",
   ...languages.flatMap((lang) =>
-    ["", "welcome/", "scientist/", "pastlives/", ...detailSlugs.map((slug) => `${slug}/`)]
+    ["", "welcome/", "scientist/", "about-website/", "pastlives/", ...detailSlugs.map((slug) => `${slug}/`)]
       .map((suffix) => `/${lang}/${suffix}`),
   ),
 ]);
