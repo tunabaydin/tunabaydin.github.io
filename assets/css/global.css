@@ -599,7 +599,7 @@ html.home-portal-transition.is-navigating {
   opacity: 0;
 }
     
-    /* Frosted / translucent nav (global) */
+    /* Translucent navigation */
 .top-nav {
   position: fixed;
   top: 0;
@@ -608,7 +608,6 @@ html.home-portal-transition.is-navigating {
   z-index: 200;
 }
 
-/* Full-width bar with blurred background */
 .top-nav .nav-inner {
   display: flex;
   align-items: center;
@@ -621,8 +620,6 @@ html.home-portal-transition.is-navigating {
   background: rgba(255,255,255,0.88);
   border-bottom: 1.5px solid rgba(255,255,255,0.45);
   box-shadow: 0 6px 18px rgba(0,0,0,0.08);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
     /* Main navigation (center group) */

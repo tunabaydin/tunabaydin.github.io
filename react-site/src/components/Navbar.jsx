@@ -1,35 +1,69 @@
+import { useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { languageTags, localizedLocation } from "../locales";
 import { siteContent } from "../content/siteContent";
+import { profileLabels } from "../pages/profileLabels";
 import useFixedElementHeight from "../hooks/useFixedElementHeight";
+import NavDropdown from "./NavDropdown";
 
-export default function Navbar() {
-  const { lang } = useParams();
-  const navRef = useFixedElementHeight("--nav-height");
-
-  const content = siteContent[lang] || siteContent.en;
-  const currentLang = lang || "en";
-  const beginningLabels = {
+const beginningLabels = {
   en: "Back to the beginning",
   tr: "Başlangıca dön",
   no: "Tilbake til begynnelsen",
 };
+
+function NavLinks({ lang }) {
+  const [activeDropdown, setActiveDropdown] = useState(null);
+  const { nav } = siteContent[lang];
+  const home = `/${lang}/`;
+  const groups = [
+    {
+      id: "creative",
+      label: nav.creative,
+      items: [
+        { href: home + "#home-art", label: nav.art },
+        { href: home + "#home-projects", label: nav.projects },
+      ],
+    },
+    {
+      id: "about",
+      label: nav.about,
+      items: [
+        { href: home + "#home-artist", label: nav.artist },
+        { href: home + "scientist/", label: profileLabels[lang].scientist },
+        { href: home + "about-website/", label: nav.aboutWebsite, divider: true },
+      ],
+    },
+  ];
+
+  return (
+    <div className="nav-main">
+      <a className="nav-item" href={home + "welcome"}>{beginningLabels[lang]}</a>
+      <a className="nav-item" href={home + "#top"}>{nav.home}</a>
+      {groups.map(({ id, label, items }) => (
+        <NavDropdown
+          key={id}
+          label={label}
+          items={items}
+          open={activeDropdown === id}
+          onOpen={() => setActiveDropdown(id)}
+          onClose={() => setActiveDropdown((active) => active === id ? null : active)}
+        />
+      ))}
+      <a className="nav-item" href={home + "#home-contact"}>{nav.contact}</a>
+    </div>
+  );
+}
+
+export default function Navbar() {
+  const { lang = "en" } = useParams();
+  const navRef = useFixedElementHeight("--nav-height", lang);
   const location = useLocation();
 
   return (
     <nav ref={navRef} className="top-nav" aria-label="Primary">
       <div className="nav-inner">
-        <div className="nav-main">
-          <a className="nav-item" href={`/${currentLang}/welcome`}>
-  {beginningLabels[currentLang] || beginningLabels.en}
-</a>
-         <a className="nav-item" href={`/${currentLang}/#top`}>{content.nav.home}</a>
-<a className="nav-item" href={`/${currentLang}/#home-art`}>{content.nav.art}</a>
-<a className="nav-item" href={`/${currentLang}/#home-projects`}>{content.nav.projects}</a>
-<a className="nav-item" href={`/${currentLang}/#home-artist`}>{content.nav.artist}</a>
-<a className="nav-item" href={`/${currentLang}/#home-contact`}>{content.nav.contact}</a>
-        </div>
-
+        <NavLinks key={location.key} lang={lang} />
         <div className="nav-lang" aria-label="Language">
           {Object.keys(languageTags).map((language) => (
             <Link

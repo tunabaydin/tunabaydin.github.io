@@ -1,3 +1,5 @@
+import setupWaterBackground from "./setupWaterBackground";
+
 const interval = 3000;
 
 const labels = {
@@ -16,6 +18,7 @@ export default function setupHeroCarousel(carousel, lang, background) {
   const next = carousel.querySelector(".hero-arrow--right");
   const originals = [...track.children];
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const waterBackground = setupWaterBackground(background, motion);
   const listeners = new AbortController();
   const listen = (target, type, handler) =>
     target.addEventListener(type, handler, { signal: listeners.signal });
@@ -130,8 +133,7 @@ export default function setupHeroCarousel(carousel, lang, background) {
   function startBackground() {
     window.clearTimeout(backgroundTimer);
     backgroundTimer = undefined;
-    loadSource(background, "metadata");
-    setPlayback(background, pageIsVisible() && !motion.matches);
+    waterBackground.start();
   }
 
   function updatePlayback() {
@@ -145,13 +147,6 @@ export default function setupHeroCarousel(carousel, lang, background) {
     }
     soundButton.textContent = video.muted ? "Sound" : "Mute";
     soundButton.setAttribute("aria-label", video.muted ? (motion.matches && !explicitVideo ? text.play : text.sound) : text.mute);
-  }
-
-  function updatePagePlayback() {
-    if (background.hasAttribute("src")) {
-      setPlayback(background, pageIsVisible() && !motion.matches);
-    }
-    updatePlayback();
   }
 
   function select(index) {
@@ -360,23 +355,23 @@ export default function setupHeroCarousel(carousel, lang, background) {
       }
     }
     updatePause();
-    updatePagePlayback();
+    updatePlayback();
   });
 
   listen(document, "visibilitychange", () => {
     manualUntil = performance.now() + interval;
     if (document.hidden) releasePointer();
-    updatePagePlayback();
+    updatePlayback();
   });
   listen(window, "pagehide", () => {
     temporarilyHidden = true;
     releasePointer();
-    updatePagePlayback();
+    updatePlayback();
   });
   listen(window, "pageshow", (event) => {
     temporarilyHidden = false;
     if (event.persisted) clearPortal();
-    updatePagePlayback();
+    updatePlayback();
   });
   const resize = new ResizeObserver(() => {
     updateSoundPosition();
@@ -419,7 +414,7 @@ export default function setupHeroCarousel(carousel, lang, background) {
     window.clearInterval(timer);
     window.clearTimeout(settleTimer);
     clearPortal();
-    background.pause();
+    waterBackground.stop();
     track.scrollTo({ left: track.scrollLeft, behavior: "instant" });
     videos.forEach((video) => {
       if (!video) return;

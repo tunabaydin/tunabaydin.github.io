@@ -1,0 +1,159 @@
+.scientist-profile {
+  position: relative;
+  isolation: isolate;
+  width: min(58rem, calc(100% - 2rem));
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding-top: clamp(1rem, 4vw, 2.5rem);
+  padding-bottom: calc(var(--footer-height, 0px) + clamp(1.25rem, 4vw, 2.5rem));
+  display: grid;
+  gap: 1rem;
+  color: #172527;
+  line-height: 1.6;
+}
+
+.scientist-profile::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #c5d2d2 url("/assets/science/realemulsion.jpg") center / cover no-repeat;
+}
+
+.scientist-panel {
+  min-width: 0;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 1rem;
+  background: rgba(250, 253, 252, 0.92);
+  box-shadow: 0 8px 24px rgba(20, 37, 40, 0.16);
+}
+
+.scientist-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 2rem);
+  align-items: start;
+}
+
+.scientist-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.65rem;
+}
+
+.scientist-profile :is(h1, h2, h3) {
+  margin: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.scientist-profile h1 {
+  font-size: clamp(1.8rem, 5vw, 2.9rem);
+  letter-spacing: 0.025em;
+}
+
+.scientist-profile h2 {
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+  margin-bottom: 0.9rem;
+}
+
+.scientist-profile h3 {
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+.scientist-profile p {
+  margin: 0.35rem 0 0;
+}
+
+.scientist-meta {
+  color: #395257;
+  font-size: 0.93rem;
+}
+
+.scientist-intro .scientist-meta {
+  margin-bottom: 0.75rem;
+}
+
+.scientist-highlights {
+  margin: 0.75rem 0;
+  padding-inline-start: 1.25rem;
+}
+
+.scientist-highlights li + li {
+  margin-top: 0.3rem;
+}
+
+.scientist-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.15rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scientist-entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scientist-entries > li + li {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(39, 74, 76, 0.18);
+}
+
+.scientist-publications {
+  padding-inline-start: 1.5rem;
+  list-style: decimal;
+}
+
+.scientist-panel a {
+  color: #155259;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.scientist-panel a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.scientist-profile :focus-visible {
+  scroll-margin-top: calc(var(--nav-height, 0px) + 0.75rem);
+  scroll-margin-bottom: calc(var(--footer-height, 0px) + 0.75rem);
+}
+
+@media (max-width: 720px) {
+  .scientist-intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scientist-portrait {
+    width: min(44%, 10rem);
+  }
+}
+
+@media (max-width: 720px) and (max-height: 480px) and (orientation: landscape) {
+  .scientist-profile {
+    padding-top: 0.75rem;
+  }
+
+  .scientist-intro {
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .scientist-portrait {
+    width: min(44%, 16svh);
+  }
+
+  .scientist-profile h1 {
+    font-size: 1.8rem;
+  }
+}

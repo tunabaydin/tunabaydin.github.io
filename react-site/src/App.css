@@ -112,6 +112,85 @@ body:has(> #root > .top-nav) {
   }
 }
 
+.nav-dropdown {
+  position: relative;
+  display: flex;
+}
+
+.nav-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  border: 0;
+  background: transparent;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.nav-chevron {
+  width: 0.38em;
+  height: 0.38em;
+  margin-top: -0.2em;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.65;
+}
+
+.nav-dropdown-panel {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.10);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -3px);
+  transition: opacity 140ms ease, transform 140ms ease, visibility 140ms;
+}
+
+.nav-dropdown-trigger[aria-expanded="true"] + .nav-dropdown-panel {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition-property: opacity, transform;
+}
+
+.nav-dropdown-panel .nav-item {
+  display: block;
+  white-space: normal;
+}
+
+.nav-dropdown-panel .nav-item:hover,
+.nav-dropdown-panel .nav-item:focus-visible {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.nav-dropdown-divider {
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.top-nav .nav-item:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-dropdown-panel {
+    transition: none;
+  }
+}
+
 @media (max-width: 768px) {
   body:has(> #root > .top-nav) {
     --content-top: calc(var(--nav-height, 0px) + 12px);
@@ -133,6 +212,16 @@ body:has(> #root > .top-nav) {
     justify-content: center;
     width: 100%;
     gap: 5px;
+  }
+
+  .nav-dropdown + .nav-dropdown .nav-dropdown-panel {
+    left: auto;
+    right: 0;
+    transform: translateY(-3px);
+  }
+
+  .nav-dropdown + .nav-dropdown .nav-dropdown-trigger[aria-expanded="true"] + .nav-dropdown-panel {
+    transform: translateY(0);
   }
 
   .top-nav .nav-item {
