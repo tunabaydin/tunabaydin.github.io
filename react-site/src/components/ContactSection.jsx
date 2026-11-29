@@ -9,7 +9,7 @@ export default function ContactSection() {
   return (
     <section id="home-contact">
       <div className="card">
-        <h1 className="section-title-left">{content.contact.title}</h1>
+        <h1 className="section-title-left" tabIndex={-1}>{content.contact.title}</h1>
 
         <p>{content.contact.intro}</p>
 

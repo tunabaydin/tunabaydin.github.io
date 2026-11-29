@@ -13,6 +13,12 @@ import Footer from "../components/Footer";
 import useHomepageScrollLoop from "../hooks/useHomepageScrollLoop";
 import setupHeroCarousel from "../components/setupHeroCarousel";
 
+const verticalLabels = {
+  en: { contact: "Scroll to Contact", creative: "Scroll to Creative" },
+  tr: { contact: "İletişim bölümüne kaydır", creative: "Yaratıcı Çalışmalar bölümüne kaydır" },
+  no: { contact: "Rull til Kontakt", creative: "Rull til Kreativt arbeid" },
+};
+
 export default function Home() {
   const { lang } = useParams();
   const content = siteContent[lang] || siteContent.en;
@@ -20,7 +26,8 @@ export default function Home() {
 
   const carouselRef = useRef(null);
   const backgroundRef = useRef(null);
-  useHomepageScrollLoop(carouselRef, lang);
+  const scrollToSection = useHomepageScrollLoop(carouselRef, lang);
+  const arrowLabels = verticalLabels[lang] || verticalLabels.en;
 
   useLayoutEffect(() => setupHeroCarousel(carouselRef.current, lang, backgroundRef.current), [lang]);
 
@@ -33,6 +40,15 @@ export default function Home() {
       <Navbar />
 
       <section ref={carouselRef} id="top" className="hero-carousel" aria-label="Intro carousel">
+        <button
+          className="hero-arrow hero-arrow--up"
+          type="button"
+          aria-label={arrowLabels.contact}
+          aria-controls="home-contact"
+          onClick={(event) => scrollToSection("contact", event.detail === 0)}
+        >
+          <span aria-hidden="true" />
+        </button>
         <div className="hero-track" id="hero-track">
           <div className="hero-slide" data-type="video">
           <a className="hero-link" href={`/${lang}/pastlives`} aria-label="Past Lives" />
@@ -163,10 +179,20 @@ export default function Home() {
             Sound
           </button>
         </div>
+
+        <button
+          className="hero-arrow hero-arrow--down"
+          type="button"
+          aria-label={arrowLabels.creative}
+          aria-controls="home-creative"
+          onClick={(event) => scrollToSection("creative", event.detail === 0)}
+        >
+          <span aria-hidden="true" />
+        </button>
       </section>
 
-      <section className="home-creative" aria-labelledby="home-creative-title">
-        <h2 id="home-creative-title" className="section-title">{content.nav.creative}</h2>
+      <section id="home-creative" className="home-creative" aria-labelledby="home-creative-title">
+        <h2 id="home-creative-title" className="section-title" tabIndex={-1}>{content.nav.creative}</h2>
         <ArtGallery />
         <OtherProjects />
       </section>

@@ -63,6 +63,7 @@ body:has(> #root > .top-nav) {
 }
 
 #top,
+#home-creative,
 #home-art,
 #home-projects,
 #home-contact,
@@ -247,36 +248,87 @@ body:has(> #root > .top-nav) {
 
 #root > .hero-carousel {
   --hero-footer-overlap: calc(var(--content-top) + var(--hero-height) - 100dvh + var(--footer-height, 0px));
+  --hero-vertical-row: 48px;
+  --hero-footer-clearance: clamp(0px, var(--hero-footer-overlap), var(--footer-height, 0px));
+  --hero-bottom-controls: calc(var(--hero-vertical-row) + var(--hero-footer-clearance));
+  box-sizing: border-box;
+  padding-block: var(--hero-vertical-row) var(--hero-bottom-controls);
 }
 
 #root > .hero-carousel .hero-sound {
-  bottom: max(18px, calc(var(--hero-footer-overlap) + 4px));
+  bottom: calc(18px + var(--hero-bottom-controls));
+}
+
+#root .hero-arrow:is(.hero-arrow--up, .hero-arrow--down) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  scroll-margin-block: var(--anchor-offset) calc(var(--footer-height, 0px) + 4px);
+}
+
+.hero-arrow:is(.hero-arrow--up, .hero-arrow--down) span {
+  width: 0.32em;
+  height: 0.32em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+}
+
+.hero-arrow--up span {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.hero-arrow--down span {
+  transform: translateY(-2px) rotate(45deg);
 }
 
 @media (min-width: 801px) and (min-height: 501px), (min-width: 1025px) {
+  #root .hero-arrow:is(.hero-arrow--up, .hero-arrow--down) {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  #root .hero-arrow--up {
+    top: 0;
+  }
+
+  #root .hero-arrow--down {
+    top: auto;
+    bottom: var(--hero-footer-clearance);
+  }
+
+  #root > .hero-carousel .hero-media-wrap {
+    width: calc((var(--hero-height) - var(--hero-vertical-row) - var(--hero-bottom-controls)) * 4 / 3);
+  }
+
   #root > .hero-carousel .hero-sound {
     right: var(--hero-sound-right, 18px);
   }
 
   #root > .hero-carousel .hero-image-ai-disclosure {
-    bottom: max(50px, calc(var(--hero-footer-overlap) + 8px));
+    bottom: 50px;
   }
 }
 
 @media (max-width: 800px), (max-width: 1024px) and (max-height: 500px) {
   #root > .hero-carousel {
     --hero-arrow-size: 44px;
+    --hero-vertical-row: 44px;
     --hero-dot-size: 32px;
     --hero-control-inset: 8px;
     /* Use the viewport with browser toolbars expanded. Content can still grow. */
     --hero-room: calc(100svh - var(--content-top) - var(--footer-height, 0px));
+    --hero-content-room: calc(var(--hero-room) - 2 * var(--hero-vertical-row));
     display: grid;
     grid-template:
+      "up up up" var(--hero-vertical-row)
       "previous track next" minmax(auto, 1fr)
       "dots dots dots" auto
+      "down down down" var(--hero-vertical-row)
       / var(--hero-arrow-size) minmax(0, 1fr) var(--hero-arrow-size);
     box-sizing: border-box;
-    padding-bottom: 4px;
+    padding: 0 0 4px;
     height: auto;
     min-height: max(0px, var(--hero-room));
     max-height: none;
@@ -328,7 +380,7 @@ body:has(> #root > .top-nav) {
   }
 
   #root .etsy-feature-image {
-    max-height: clamp(64px, calc((var(--hero-room) - 120px) * 0.5), 300px);
+    max-height: clamp(64px, calc((var(--hero-content-room) - 120px) * 0.5), 300px);
   }
 
   #root .tona-gallery {
@@ -336,7 +388,7 @@ body:has(> #root > .top-nav) {
   }
 
   #root .tona-gallery-image {
-    width: min(27%, clamp(44px, calc(var(--hero-room) * 0.14), 110px));
+    width: min(27%, clamp(44px, calc(var(--hero-content-room) * 0.14), 110px));
     height: auto;
   }
 
@@ -358,8 +410,8 @@ body:has(> #root > .top-nav) {
     position: relative;
     flex: 1;
     justify-content: flex-start;
-    gap: clamp(12px, calc((var(--hero-room) - 225px) * 0.34), 145px);
-    padding: clamp(12px, calc(var(--hero-room) * 0.13), 58px)
+    gap: clamp(12px, calc((var(--hero-content-room) - 225px) * 0.34), 145px);
+    padding: clamp(12px, calc(var(--hero-content-room) * 0.13), 58px)
       10px calc(44px + 2 * var(--hero-control-inset));
   }
 
@@ -398,6 +450,16 @@ body:has(> #root > .top-nav) {
 
   #root .hero-arrow:focus-visible {
     outline-offset: -3px;
+  }
+
+  #root .hero-arrow--up {
+    grid-area: up;
+    justify-self: center;
+  }
+
+  #root .hero-arrow--down {
+    grid-area: down;
+    justify-self: center;
   }
 
   #root .hero-arrow--left {
@@ -599,16 +661,16 @@ body:has(> #root > .top-nav) {
   background: #111;
 }
 
-/* Keep desktop pagination above the footer without moving the card or arrows. */
+/* Keep desktop pagination inside the carousel above the lower chevron. */
 @media (min-width: 801px) and (min-height: 501px) {
   #root > .hero-carousel .hero-dots {
-    bottom: max(18px, calc(var(--hero-footer-overlap) + 12px));
+    bottom: calc(18px + var(--hero-bottom-controls));
   }
 }
 
 @media (min-width: 1025px) and (max-height: 500px) {
   #root > .hero-carousel .hero-dots {
-    bottom: 24px;
+    bottom: calc(24px + var(--hero-bottom-controls));
   }
 }
 

@@ -54,6 +54,8 @@ function setupLoop(hero) {
   let frame = 0;
   let position;
   let key;
+  let sectionScroll;
+  let sectionScrollTimer;
 
   const readY = () => window.scrollY;
   const modulo = (value, period) => ((value % period) + period) % period;
@@ -90,7 +92,7 @@ function setupLoop(hero) {
     frame = 0;
     let y = readY();
     // Leave hysteresis around the middle cycle. Neither visible seam needs a scroll write.
-    if (padding && !fieldFocused() && (y < cycle * 0.45 || y > cycle * 1.55)) {
+    if (padding && !sectionScroll && !fieldFocused() && (y < cycle * 0.45 || y > cycle * 1.55)) {
       const target = y + Math.round((cycle - y) / cycle) * cycle;
       placeSections(target);
       window.scrollTo({ top: target, behavior: "instant" });
@@ -105,8 +107,40 @@ function setupLoop(hero) {
     position = capture(y);
   }
 
+  function clearSectionScroll() {
+    window.clearTimeout(sectionScrollTimer);
+    sectionScroll = undefined;
+  }
+
+  function finishSectionScroll() {
+    const request = sectionScroll;
+    clearSectionScroll();
+    if (!request) return;
+    const y = readY();
+    if (request.heading && Math.abs(y - request.top) <= 8 &&
+        document.activeElement === request.trigger) {
+      request.heading.focus({ preventScroll: true });
+    }
+    position = capture(y);
+    measure();
+    queueUpdate();
+  }
+
+  function waitForSectionScroll(delay = 180) {
+    window.clearTimeout(sectionScrollTimer);
+    sectionScrollTimer = window.setTimeout(finishSectionScroll, delay);
+  }
+
   function queueUpdate() {
     if (!frame) frame = requestAnimationFrame(update);
+  }
+
+  function onScroll() {
+    if (sectionScroll) {
+      if (Math.abs(readY() - sectionScroll.top) <= 2) finishSectionScroll();
+      else waitForSectionScroll();
+    }
+    queueUpdate();
   }
 
   function moveTo(y) {
@@ -125,6 +159,8 @@ function setupLoop(hero) {
   }
 
   function measure(view = position, force = false) {
+    // Recheck geometry after the arrow animation to avoid cancelling native smooth scroll.
+    if (sectionScroll && !force && !motion.matches) return;
     const y = readY();
     const first = hero.getBoundingClientRect().top + y - slots[0].offset - padding;
     const starts = slots.map(({ element, offset }) => (
@@ -148,6 +184,7 @@ function setupLoop(hero) {
       return;
     }
 
+    clearSectionScroll();
     cycle = length;
     origin = first;
     slots.forEach((slot, index) => {
@@ -178,6 +215,31 @@ function setupLoop(hero) {
     return true;
   }
 
+  function scrollToSection(destination, focusHeading) {
+    const target = root.querySelector(`#home-${destination}`);
+    const slot = slots.find(({ element }) => element === target);
+    if (!slot) return;
+    const heading = focusHeading ? target.querySelector("h1, h2") : null;
+    const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    const naturalTop = origin + slot.start - margin;
+    const previousTurn = destination === "contact" ? -cycle : 0;
+    const top = padding
+      ? padding + slots[0].offset + previousTurn + naturalTop
+      : Math.max(0, Math.min(naturalTop, origin + cycle - viewport));
+
+    clearSectionScroll();
+    if (motion.matches) {
+      moveTo(top - padding);
+      heading?.focus({ preventScroll: true });
+      return;
+    }
+
+    // Keep the native animation in the current physical range. Rebase after it settles.
+    sectionScroll = { top, heading, trigger: document.activeElement };
+    waitForSectionScroll(500);
+    window.scrollTo({ top, behavior: "smooth" });
+  }
+
   function save() {
     savePosition(key, position);
   }
@@ -187,7 +249,7 @@ function setupLoop(hero) {
     observer.observe(root);
     sections.forEach(section => observer.observe(section));
   }
-  window.addEventListener("scroll", queueUpdate, { ...options, passive: true });
+  window.addEventListener("scroll", onScroll, { ...options, passive: true });
   window.addEventListener("resize", () => measure(), options);
   motion.addEventListener("change", () => measure(), options);
   window.addEventListener("pagehide", save, options);
@@ -202,11 +264,13 @@ function setupLoop(hero) {
         event.shiftKey || event.target.closest?.("input, textarea, select, [contenteditable]")) return;
     if (event.key !== "Home" && event.key !== "End") return;
     event.preventDefault();
+    clearSectionScroll();
     if (event.key === "Home") moveTo(0);
     else positionAnchor("#home-books");
   }, options);
 
   return {
+    scrollToSection,
     navigate(hash, restoreHistory) {
       save();
       key = entryKey();
@@ -217,6 +281,7 @@ function setupLoop(hero) {
     },
     dispose() {
       save();
+      clearSectionScroll();
       listeners.abort();
       observer?.disconnect();
       cancelAnimationFrame(frame);
@@ -240,4 +305,6 @@ export default function useHomepageScrollLoop(heroRef, lang) {
   useLayoutEffect(() => {
     controller.current.navigate(hash, navigationType === "POP");
   }, [hash, key, lang, navigationType]);
+
+  return (destination, focusHeading) => controller.current?.scrollToSection(destination, focusHeading);
 }
