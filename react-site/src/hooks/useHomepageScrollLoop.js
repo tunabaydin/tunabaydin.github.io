@@ -1,0 +1,243 @@
+import { useLayoutEffect, useRef } from "react";
+import { useLocation, useNavigationType } from "react-router-dom";
+
+const storageKey = "homepage-scroll-positions";
+const formField = "#home-contact :is(input, textarea, select, [contenteditable])";
+
+function readPositions() {
+  try {
+    return JSON.parse(sessionStorage.getItem(storageKey)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function savePosition(key, position) {
+  if (!key || !position) return;
+  try {
+    const entries = new Map(Object.entries(readPositions()));
+    entries.delete(key);
+    entries.set(key, position);
+    sessionStorage.setItem(storageKey, JSON.stringify(Object.fromEntries([...entries].slice(-32))));
+  } catch {
+    // Storage can be disabled. Direct links and the native scroll loop still work.
+  }
+}
+
+function entryKey() {
+  const state = window.history.state;
+  if (state?.key) return state.key;
+  if (state?.homepageScrollKey) return state.homepageScrollKey;
+  const key = `home-${Date.now()}-${Math.random()}`;
+  try {
+    window.history.replaceState({ ...state, homepageScrollKey: key }, "");
+    return key;
+  } catch {
+    return null;
+  }
+}
+
+function setupLoop(hero) {
+  const root = hero.parentElement;
+  const end = root.querySelector("#home-books");
+  const sections = [hero, ...root.querySelectorAll(".home-creative, .home-about, #home-contact")];
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal };
+  const supported = Boolean(window.ResizeObserver && CSS.supports("translate", "0 1px"));
+  const slots = sections.map(element => ({ element, offset: 0 }));
+  let cycle = 0;
+  let padding = 0;
+  let viewport = 0;
+  let origin = 0;
+  let failed = false;
+  let frame = 0;
+  let position;
+  let key;
+
+  const readY = () => window.scrollY;
+  const modulo = (value, period) => ((value % period) + period) % period;
+  const fieldFocused = () => document.activeElement?.matches(formField);
+
+  function setOffset(slot, offset) {
+    if (offset === slot.offset) return;
+    slot.offset = offset;
+    slot.element.style.translate = offset ? `0 ${offset}px` : "";
+  }
+
+  function setPadding(next) {
+    padding = next;
+    if (next) root.style.setProperty("--homepage-cycle", `${next}px`);
+    else root.style.removeProperty("--homepage-cycle");
+  }
+
+  function placeSections(y) {
+    const center = y - padding + viewport / 2 - origin;
+    for (const slot of slots) {
+      const turn = padding ? Math.round((center - (slot.start + slot.finish) / 2) / cycle) : 0;
+      setOffset(slot, turn * cycle);
+    }
+  }
+
+  function capture(y) {
+    const logicalY = y - padding;
+    const relative = padding ? modulo(logicalY, cycle) : Math.max(0, logicalY);
+    const slot = slots.findLast(({ start }) => start <= relative) ?? slots[0];
+    return { section: slots.indexOf(slot), offset: relative - slot.start };
+  }
+
+  function update() {
+    frame = 0;
+    let y = readY();
+    // Leave hysteresis around the middle cycle. Neither visible seam needs a scroll write.
+    if (padding && !fieldFocused() && (y < cycle * 0.45 || y > cycle * 1.55)) {
+      const target = y + Math.round((cycle - y) / cycle) * cycle;
+      placeSections(target);
+      window.scrollTo({ top: target, behavior: "instant" });
+      y = readY();
+      if (Math.abs(y - target) > 2) {
+        failed = true;
+        measure(capture(target), true);
+        return;
+      }
+    }
+    placeSections(y);
+    position = capture(y);
+  }
+
+  function queueUpdate() {
+    if (!frame) frame = requestAnimationFrame(update);
+  }
+
+  function moveTo(y) {
+    const target = padding + y;
+    placeSections(target);
+    window.scrollTo({ top: target, behavior: "instant" });
+    position = capture(readY());
+  }
+
+  function restore(view) {
+    const slot = slots[view?.section];
+    const offset = view?.offset;
+    moveTo(slot && Number.isFinite(offset)
+      ? Math.min(slot.start + offset, slot.finish - 1)
+      : 0);
+  }
+
+  function measure(view = position, force = false) {
+    const y = readY();
+    const first = hero.getBoundingClientRect().top + y - slots[0].offset - padding;
+    const starts = slots.map(({ element, offset }) => (
+      element.getBoundingClientRect().top + y - offset - padding - first
+    ));
+    const length = Math.round(end.getBoundingClientRect().top + y - padding - first);
+    const height = window.innerHeight;
+    // A section can move to the next turn only while its old and new copies are offscreen.
+    const fits = length > 0 && starts.every((start, index) =>
+      length - ((starts[index + 1] ?? length) - start) > height + 48,
+    );
+    const nextPadding = supported && !failed && !motion.matches && fits ? length : 0;
+    const changed = force || nextPadding !== padding || length !== cycle ||
+      Math.abs(first - origin) > 0.5 ||
+      starts.some((start, index) => Math.abs(start - slots[index].start) > 0.5);
+    if (!changed && height === viewport) return;
+    viewport = height;
+    if (!changed) {
+      // Mobile toolbar changes can resize the viewport during momentum scrolling.
+      update();
+      return;
+    }
+
+    cycle = length;
+    origin = first;
+    slots.forEach((slot, index) => {
+      slot.start = starts[index];
+      slot.finish = starts[index + 1] ?? length;
+    });
+
+    // Avoid programmatic scroll writes while the form has focus, including keyboard resizes.
+    if (fieldFocused()) {
+      placeSections(y);
+      position = capture(y);
+      return;
+    }
+    setPadding(nextPadding);
+    restore(view);
+  }
+
+  function positionAnchor(hash) {
+    const target = document.getElementById(hash.slice(1));
+    if (!target || !root.contains(target)) return false;
+    const slot = slots.find(({ element }) => element.contains(target));
+    const markerOffset = target === end ? cycle : null;
+    const targetTop = markerOffset === null
+      ? target.getBoundingClientRect().top + readY() - padding - (slot?.offset ?? 0)
+      : origin + markerOffset;
+    const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    moveTo(Math.max(0, Math.min(targetTop - margin, origin + cycle - viewport)));
+    return true;
+  }
+
+  function save() {
+    savePosition(key, position);
+  }
+
+  const observer = supported ? new ResizeObserver(() => measure()) : null;
+  if (observer) {
+    observer.observe(root);
+    sections.forEach(section => observer.observe(section));
+  }
+  window.addEventListener("scroll", queueUpdate, { ...options, passive: true });
+  window.addEventListener("resize", () => measure(), options);
+  motion.addEventListener("change", () => measure(), options);
+  window.addEventListener("pagehide", save, options);
+  document.addEventListener("focusout", () => requestAnimationFrame(() => {
+    if (!listeners.signal.aborted && !fieldFocused()) {
+      measure();
+      update();
+    }
+  }), options);
+  window.addEventListener("keydown", event => {
+    if (!padding || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+    if (event.key !== "Home" && event.key !== "End") return;
+    event.preventDefault();
+    if (event.key === "Home") moveTo(0);
+    else positionAnchor("#home-books");
+  }, options);
+
+  return {
+    navigate(hash, restoreHistory) {
+      save();
+      key = entryKey();
+      const saved = restoreHistory && key ? readPositions()[key] : null;
+      measure(null, true);
+      if (saved) restore(saved);
+      else if (hash) positionAnchor(hash);
+    },
+    dispose() {
+      save();
+      listeners.abort();
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+      setPadding(0);
+      slots.forEach(slot => setOffset(slot, 0));
+    },
+  };
+}
+
+export default function useHomepageScrollLoop(heroRef, lang) {
+  const controller = useRef(null);
+  const { key, hash } = useLocation();
+  const navigationType = useNavigationType();
+
+  useLayoutEffect(() => {
+    const loop = setupLoop(heroRef.current);
+    controller.current = loop;
+    return () => loop.dispose();
+  }, [heroRef]);
+
+  useLayoutEffect(() => {
+    controller.current.navigate(hash, navigationType === "POP");
+  }, [hash, key, lang, navigationType]);
+}

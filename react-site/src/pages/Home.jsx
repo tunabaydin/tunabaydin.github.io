@@ -1,6 +1,6 @@
 import SiteImage from "../components/SiteImage";
 import { useLayoutEffect, useRef } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { siteContent } from "../content/siteContent";
 import pastLivesVideo from "../../../assets/pastlives/pastlivesnewsmall.mp4";
 import AiDisclosureBadge from "../components/AiDisclosureBadge";
@@ -10,38 +10,17 @@ import OtherProjects from "../components/OtherProjects";
 import HomeAbout from "../components/HomeAbout";
 import ContactSection from "../components/ContactSection";
 import Footer from "../components/Footer";
+import useHomepageScrollLoop from "../hooks/useHomepageScrollLoop";
 import setupHeroCarousel from "../components/setupHeroCarousel";
 
 export default function Home() {
   const { lang } = useParams();
-  const location = useLocation();
   const content = siteContent[lang] || siteContent.en;
   const hero = content.hero;
 
   const carouselRef = useRef(null);
   const backgroundRef = useRef(null);
-  const hasAligned = useRef(false);
-
-  useLayoutEffect(() => {
-    const target = document.getElementById(location.hash.slice(1));
-    if (!target) {
-      hasAligned.current = true;
-      if (!location.hash) window.scrollTo({ top: 0, behavior: "instant" });
-      return;
-    }
-
-    const initial = !hasAligned.current;
-    const smooth = !initial && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target.scrollIntoView({ behavior: smooth ? "smooth" : "instant" });
-    if (!initial) return;
-
-    // Carousel setup and fixed elements can change the section position in the same commit.
-    const frame = requestAnimationFrame(() => {
-      target.scrollIntoView({ behavior: "instant" });
-      hasAligned.current = true;
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [location.hash, lang]);
+  useHomepageScrollLoop(carouselRef, lang);
 
   useLayoutEffect(() => setupHeroCarousel(carouselRef.current, lang, backgroundRef.current), [lang]);
 

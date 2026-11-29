@@ -700,3 +700,11 @@ body:has(> #root > .top-nav) {
     transition: none;
   }
 }
+
+#root:has(> .home-creative) {
+  padding-block: var(--homepage-cycle, 0px);
+}
+
+html:has(#root[style*="--homepage-cycle"]) {
+  overflow-anchor: none;
+}
