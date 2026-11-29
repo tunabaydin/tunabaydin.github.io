@@ -93,11 +93,7 @@ export const scientistContent = {
 export const educationDetails = [
   {
     thesis: "Optimization and Further Development of ConCordix Formulation Technology.",
-    trialLecture: {
-      en: "Applications and outlook of bio-based emulsifiers.",
-      tr: "Biyobazlı emülgatörlerin uygulamaları ve geleceği.",
-      no: "Bruksområder og fremtidsutsikter for biobaserte emulgatorer.",
-    },
+    trialLecture: "Applications and outlook of bio-based emulsifiers.",
   },
   { thesis: "Optimizing Emulsions for More Efficient Uptake of Lipophilic Compounds." },
   { thesis: "The Influence of Trans-ferulic Acid, Ellagic Acid and Esculetin on Melanogenesis in Zebrafish." },

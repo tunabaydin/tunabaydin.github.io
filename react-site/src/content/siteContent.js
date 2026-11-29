@@ -33,15 +33,20 @@ chapter3Text3:
       artist: {
   title: "Artist",
   text1:
-    "I am a Trondheim based artist, originally from Ankara, Turkey. I come from a science background, specializing in biotechnology. I hold a bachelor's degree in molecular biology and genetics, a master's and a PhD degree in biotechnology.",
+    ["I am a Trondheim based artist, originally from Ankara, Turkey. I come from a science background, specializing in biotechnology. You can read more about my scientific background on my ", "Scientist page", "."],
   text2:
     "My art is inspired by science, nature, energy, spirituality, mysticism, and consciousness-expanding experiences.",
   text3:
     "The mission of my work is to remind the beholder to remember that we are souls having a human experience.",
   text4:
     "Reach me through the contact page and share your experience with the art.",
-  text5:
-    "I am slowly building this website through \"vibe coding\", this means AI is helping me code it. I began by writing the site directly in GitHub using mostly HTML, along with some CSS and JavaScript. Now, I am evolving the project into a React-based structure to make it more flexible and easier to grow over time. I appreciate any feedback with my website to improve the user experience.",
+},
+aboutWebsite: {
+  description: [
+    "I am slowly building this website through \"vibe coding\", this means AI is helping me code it. I began by writing the site directly in GitHub using mostly HTML, along with some CSS and JavaScript. Now, I am evolving the project into a React-based structure to make it more flexible and easier to grow over time. I appreciate any ",
+    "feedback",
+    " with my website to improve the user experience.",
+  ],
 },
 contact: {
   title: "Contact",
@@ -148,15 +153,20 @@ chapter3Text3:
     artist: {
   title: "Sanatçı",
   text1:
-    "Norveç'in Trondheim şehrinde yaşayan, aslen Ankara'lı bir sanatçıyım. Aynı zamanda bir bilim insanıyım ve biyoteknoloji alanında uzmanlaştım. Moleküler biyoloji ve genetik alanında lisans, biyoteknoloji alanında yüksek lisans ve doktora derecelerine sahibim.",
+    ["Aslen Ankaralı, Trondheim’da yaşayan bir sanatçıyım. Bilim geçmişim var ve biyoteknoloji alanında uzmanlaştım. Bilimsel geçmişim hakkında daha fazla bilgiyi ", "Bilim İnsanı sayfamda", " bulabilirsiniz."],
   text2:
     "Sanatım bilimden, doğadan, enerjiden, maneviyattan, mistisizmden ve bilinci genişleten deneyimlerden ilham alıyor.",
   text3:
     "Çalışmalarımın amacı, izleyiciye insan deneyimi yaşayan ruhlar olduğumuzu hatırlatmaktır.",
   text4:
     "Benimle iletişim sayfası üzerinden iletişime geçebilir ve sanatla ilgili deneyiminizi paylaşabilirsiniz.",
-  text5:
-    "Bu web sitesini yavaş yavaş “vibe coding” yöntemiyle geliştiriyorum; yani kodlama sürecinde yapay zeka bana yardımcı oluyor. Başlangıçta siteyi doğrudan GitHub üzerinde, ağırlıklı olarak HTML kullanarak, biraz da CSS ve JavaScript ile yazdım. Şu anda projeyi daha esnek ve zaman içinde daha kolay geliştirilebilir hale getirmek için React tabanlı bir yapıya dönüştürüyorum. Kullanıcı deneyimini iyileştirmek adına web sitemle ilgili her türlü geri bildirime açığım.",
+},
+aboutWebsite: {
+  description: [
+    "Bu web sitesini yavaş yavaş “vibe coding” yöntemiyle geliştiriyorum; yani kodlama sürecinde yapay zeka bana yardımcı oluyor. Başlangıçta siteyi doğrudan GitHub üzerinde, ağırlıklı olarak HTML kullanarak, biraz da CSS ve JavaScript ile yazdım. Şu anda projeyi daha esnek ve zaman içinde daha kolay geliştirilebilir hale getirmek için React tabanlı bir yapıya dönüştürüyorum. Kullanıcı deneyimini iyileştirmek adına web sitemle ilgili her türlü ",
+    "geri bildirime",
+    " açığım.",
+  ],
 },
 contact: {
   title: "İletişim",
@@ -261,15 +271,20 @@ chapter3Text3:
     artist: {
   title: "Kunstner",
   text1:
-    "Jeg er en kunstner basert i Trondheim, opprinnelig fra Ankara i Tyrkia. Jeg har bakgrunn fra naturvitenskap, med spesialisering i bioteknologi. Jeg har en bachelorgrad i molekylærbiologi og genetikk, samt mastergrad og doktorgrad i bioteknologi.",
+    ["Jeg er kunstner, bosatt i Trondheim og opprinnelig fra Ankara i Tyrkia. Jeg har bakgrunn fra naturvitenskap, med spesialisering i bioteknologi. Du kan lese mer om min vitenskapelige bakgrunn på ", "forskersiden min", "."],
   text2:
     "Kunsten min er inspirert av vitenskap, natur, energi, spiritualitet, mystikk og bevissthetsutvidende opplevelser.",
   text3:
     "Målet med arbeidet mitt er å minne betrakteren om at vi er sjeler som har en menneskelig erfaring.",
   text4:
     "Du kan kontakte meg via kontaktsiden og dele din opplevelse av kunsten.",
-  text5:
-    "Jeg bygger denne nettsiden gradvis ved hjelp av “vibe coding”, som betyr at kunstig intelligens hjelper meg med å kode den. Jeg startet med å skrive siden direkte i GitHub, hovedsakelig med HTML, samt noe CSS og JavaScript. Nå utvikler jeg prosjektet videre til en React-basert struktur for å gjøre det mer fleksibelt og enklere å videreutvikle over tid. Jeg setter pris på all tilbakemelding på nettsiden min for å forbedre brukeropplevelsen.",
+},
+aboutWebsite: {
+  description: [
+    "Jeg bygger denne nettsiden gradvis ved hjelp av “vibe coding”, som betyr at kunstig intelligens hjelper meg med å kode den. Jeg startet med å skrive siden direkte i GitHub, hovedsakelig med HTML, samt noe CSS og JavaScript. Nå utvikler jeg prosjektet videre til en React-basert struktur for å gjøre det mer fleksibelt og enklere å videreutvikle over tid. Jeg setter pris på all ",
+    "tilbakemelding",
+    " på nettsiden min for å forbedre brukeropplevelsen.",
+  ],
 },
 contact: {
   title: "Kontakt",

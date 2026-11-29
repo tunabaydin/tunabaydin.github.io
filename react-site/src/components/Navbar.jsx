@@ -57,7 +57,7 @@ function NavLinks({ lang }) {
 
 export default function Navbar() {
   const { lang = "en" } = useParams();
-  const navRef = useFixedElementHeight("--nav-height");
+  const navRef = useFixedElementHeight("--nav-height", lang);
   const location = useLocation();
 
   return (

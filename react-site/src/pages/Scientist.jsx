@@ -63,7 +63,7 @@ export default function Scientist() {
               return (
                 <ProfileEntry key={entry[0]} entry={entry}>
                   <p>{content.thesis}: <cite lang="en">{thesis}</cite></p>
-                  {trialLecture && <p>{content.trialLecture}: <cite>{trialLecture[lang]}</cite></p>}
+                  {trialLecture && <p>{content.trialLecture}: <cite lang="en">{trialLecture}</cite></p>}
                 </ProfileEntry>
               );
             })}

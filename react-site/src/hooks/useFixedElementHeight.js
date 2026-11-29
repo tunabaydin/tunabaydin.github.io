@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 
-export default function useFixedElementHeight(property) {
+export default function useFixedElementHeight(property, layoutKey) {
   const ref = useRef(null);
 
   useLayoutEffect(() => {
@@ -19,7 +19,7 @@ export default function useFixedElementHeight(property) {
       observer.disconnect();
       root.style.removeProperty(property);
     };
-  }, [property]);
+  }, [property, layoutKey]);
 
   return ref;
 }
