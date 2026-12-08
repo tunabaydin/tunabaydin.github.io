@@ -1,4 +1,5 @@
-import { useLocation } from "react-router-dom";
+import { useLayoutEffect } from "react";
+import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { localizedLocation } from "../locales";
 import { supportedPaths } from "../siteRoutes";
 
@@ -33,11 +34,36 @@ export default function ProfileReturn({ lang }) {
     lang,
   );
 
+  const navigate = useNavigate();
+  const navigationType = useNavigationType();
+  const homepageView = location.state?.homepageView;
+  const returningHome = Boolean(homepageView && destination &&
+    new URL(destination, window.location.origin).pathname === `/${lang}/`);
+  const canGoBack = returningHome && lang === location.state.homeLanguage &&
+    Number.isInteger(location.state.homeIndex) && window.history.state?.idx === location.state.homeIndex + 1;
+
+  useLayoutEffect(() => {
+    if (returningHome && navigationType === "PUSH") {
+      window.history.scrollRestoration = "auto";
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [returningHome, navigationType]);
+
+  function handleBack(event) {
+    if (!canGoBack || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigate(-1);
+  }
+
+  const label = <><span aria-hidden="true">←</span>{destination ? labels[lang].back : labels[lang].home}</>;
   return (
     <div className="back-card profile-return">
-      <a href={destination ?? `/${lang}/`}>
-        <span aria-hidden="true">← </span>{destination ? labels[lang].back : labels[lang].home}
-      </a>
+      {returningHome ? (
+        <Link to={destination} state={{ homepageView }} onClick={handleBack}>{label}</Link>
+      ) : (
+        <a href={destination ?? `/${lang}/`}>{label}</a>
+      )}
     </div>
   );
 }

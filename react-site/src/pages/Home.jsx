@@ -26,7 +26,7 @@ export default function Home() {
 
   const carouselRef = useRef(null);
   const backgroundRef = useRef(null);
-  const scrollToSection = useHomepageScrollLoop(carouselRef, lang);
+  const { scrollToSection, openProfile } = useHomepageScrollLoop(carouselRef, lang);
   const arrowLabels = verticalLabels[lang] || verticalLabels.en;
 
   useLayoutEffect(() => setupHeroCarousel(carouselRef.current, lang, backgroundRef.current), [lang]);
@@ -37,7 +37,7 @@ export default function Home() {
         <video ref={backgroundRef} data-src="/assets/background.mp4" loop muted playsInline preload="none" />
       </div>
 
-      <Navbar />
+      <Navbar onProfileOpen={openProfile} />
 
       <section ref={carouselRef} id="top" className="hero-carousel" aria-label="Intro carousel">
         <button
@@ -196,7 +196,7 @@ export default function Home() {
         <ArtGallery />
         <OtherProjects />
       </section>
-      <HomeAbout lang={lang} labels={content.nav} />
+      <HomeAbout lang={lang} labels={content.nav} onProfileOpen={openProfile} />
       <ContactSection />
       {/* Replace this legacy anchor with BooksSection when restoring it. */}
       <span id="home-books" aria-hidden="true" />

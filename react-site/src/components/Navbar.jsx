@@ -12,7 +12,7 @@ const beginningLabels = {
   no: "Tilbake til begynnelsen",
 };
 
-function NavLinks({ lang }) {
+function NavLinks({ lang, onProfileOpen }) {
   const [activeDropdown, setActiveDropdown] = useState(null);
   const { nav } = siteContent[lang];
   const home = `/${lang}/`;
@@ -29,8 +29,8 @@ function NavLinks({ lang }) {
       id: "about",
       label: nav.about,
       items: [
-        { href: home + "artist/", label: nav.artist },
-        { href: home + "scientist/", label: profileLabels[lang].scientist },
+        { href: home + "artist/", label: nav.artist, onSelect: onProfileOpen },
+        { href: home + "scientist/", label: profileLabels[lang].scientist, onSelect: onProfileOpen },
         { href: home + "about-website/", label: nav.aboutWebsite, divider: true },
       ],
     },
@@ -38,7 +38,6 @@ function NavLinks({ lang }) {
 
   return (
     <div className="nav-main">
-      <a className="nav-item nav-beginning" href={home + "welcome"}>{beginningLabels[lang]}</a>
       <a className="nav-item" href={home + "#top"}>{nav.home}</a>
       {groups.map(({ id, label, items }) => (
         <NavDropdown
@@ -55,7 +54,7 @@ function NavLinks({ lang }) {
   );
 }
 
-export default function Navbar() {
+export default function Navbar({ onProfileOpen }) {
   const { lang = "en" } = useParams();
   const navRef = useFixedElementHeight("--nav-height", lang);
   const location = useLocation();
@@ -63,14 +62,18 @@ export default function Navbar() {
   return (
     <nav ref={navRef} className="top-nav" aria-label="Primary">
       <div className="nav-inner">
-        <NavLinks key={location.key} lang={lang} />
+        <div className="nav-brand">
+          <span className="nav-logo-slot" aria-hidden="true" />
+          <a className="nav-item nav-beginning" href={`/${lang}/welcome`}>{beginningLabels[lang]}</a>
+        </div>
+        <NavLinks key={location.key} lang={lang} onProfileOpen={onProfileOpen} />
         <div className="nav-lang" aria-label="Language">
           {Object.keys(languageTags).map((language) => (
             <Link
               key={language}
               className="nav-item lang-item"
               to={localizedLocation(location, language)}
-              state={location.state?.profileFrom ? { profileFrom: location.state.profileFrom } : undefined}
+              state={location.state?.profileFrom ? location.state : undefined}
             >
               {language.toUpperCase()}
             </Link>

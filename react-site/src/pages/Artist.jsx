@@ -15,8 +15,10 @@ export default function Artist() {
       <div className="bg-image artist-background" aria-hidden="true" />
       <Navbar />
       <main id="artist-profile" aria-labelledby="artist-title">
-        <div className="wrap">
+        <div className="artist-return-row">
           <ProfileReturn lang={lang} />
+        </div>
+        <div className="wrap">
           <div className="portrait">
             <SiteImage src="/tunartist.jpg" alt="Tuna Baydin portrait" fetchPriority="high" />
           </div>
