@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
+import ProfileReturn from "../components/ProfileReturn";
 import SiteImage from "../components/SiteImage";
 import { siteContent } from "../content/siteContent";
 
@@ -14,6 +15,9 @@ export default function Artist() {
       <div className="bg-image artist-background" aria-hidden="true" />
       <Navbar />
       <main id="artist-profile" aria-labelledby="artist-title">
+        <div className="artist-return-row">
+          <ProfileReturn lang={lang} />
+        </div>
         <div className="wrap">
           <div className="portrait">
             <SiteImage src="/tunartist.jpg" alt="Tuna Baydin portrait" fetchPriority="high" />

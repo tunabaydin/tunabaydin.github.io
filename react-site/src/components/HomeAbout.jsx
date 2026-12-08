@@ -1,7 +1,7 @@
 import { profileLabels } from "../pages/profileLabels";
 import GalleryImage from "./GalleryImage";
 
-export default function HomeAbout({ lang, labels }) {
+export default function HomeAbout({ lang, labels, onProfileOpen }) {
   const cards = [
     { slug: "artist", title: labels.artist, image: "/tunartist.jpg" },
     { slug: "scientist", title: profileLabels[lang].scientist, image: "/assets/science/tunascientist.jpg" },
@@ -13,7 +13,8 @@ export default function HomeAbout({ lang, labels }) {
       <h2 id="home-about-title" className="section-title">{labels.about}</h2>
       <div className="home-about-grid">
         {cards.map(({ slug, title, image }) => (
-          <a className="gallery-item" href={`/${lang}/${slug}/`} key={slug}>
+          <a className="gallery-item" href={`/${lang}/${slug}/`} key={slug}
+            onClick={slug === "about-website" ? undefined : onProfileOpen}>
             <GalleryImage className="gallery-cover" src={image} />
             <div className="gallery-title">{title}</div>
           </a>

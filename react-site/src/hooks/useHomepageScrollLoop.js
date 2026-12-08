@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { useLocation, useNavigationType } from "react-router-dom";
+import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 
 const storageKey = "homepage-scroll-positions";
 const formField = "#home-contact :is(input, textarea, select, [contenteditable])";
@@ -13,14 +13,15 @@ function readPositions() {
 }
 
 function savePosition(key, position) {
-  if (!key || !position) return;
+  if (!key || !position) return false;
   try {
     const entries = new Map(Object.entries(readPositions()));
     entries.delete(key);
     entries.set(key, position);
     sessionStorage.setItem(storageKey, JSON.stringify(Object.fromEntries([...entries].slice(-32))));
+    return true;
   } catch {
-    // Storage can be disabled. Direct links and the native scroll loop still work.
+    return false;
   }
 }
 
@@ -241,7 +242,7 @@ function setupLoop(hero) {
   }
 
   function save() {
-    savePosition(key, position);
+    return savePosition(key, position);
   }
 
   const observer = supported ? new ResizeObserver(() => measure()) : null;
@@ -271,12 +272,18 @@ function setupLoop(hero) {
 
   return {
     scrollToSection,
-    navigate(hash, restoreHistory) {
+    rememberView() {
+      position = capture(readY());
+      return { view: position, saved: save() };
+    },
+    navigate(hash, restoreHistory, homepageView) {
       save();
       key = entryKey();
+      // This entry stores a logical offset. Native POP restoration uses physical pixels.
+      window.history.scrollRestoration = "manual";
       const saved = restoreHistory && key ? readPositions()[key] : null;
       measure(null, true);
-      if (saved) restore(saved);
+      if (saved || homepageView) restore(saved || homepageView);
       else if (hash) positionAnchor(hash);
     },
     dispose() {
@@ -293,7 +300,9 @@ function setupLoop(hero) {
 
 export default function useHomepageScrollLoop(heroRef, lang) {
   const controller = useRef(null);
-  const { key, hash } = useLocation();
+  const { key, pathname, search, hash, state } = useLocation();
+  const navigate = useNavigate();
+  const homepageView = state?.homepageView;
   const navigationType = useNavigationType();
 
   useLayoutEffect(() => {
@@ -303,8 +312,28 @@ export default function useHomepageScrollLoop(heroRef, lang) {
   }, [heroRef]);
 
   useLayoutEffect(() => {
-    controller.current.navigate(hash, navigationType === "POP");
-  }, [hash, key, lang, navigationType]);
+    controller.current.navigate(hash, navigationType === "POP", homepageView);
+  }, [hash, key, lang, navigationType, homepageView]);
 
-  return (destination, focusHeading) => controller.current?.scrollToSection(destination, focusHeading);
+  function openProfile(event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey) return;
+    const snapshot = controller.current?.rememberView();
+    if (!snapshot) return;
+
+    event.preventDefault();
+    navigate(event.currentTarget.pathname, {
+      state: {
+        profileFrom: pathname + search + hash,
+        homepageView: snapshot.view,
+        homeLanguage: lang,
+        homeIndex: snapshot.saved ? window.history.state?.idx : undefined,
+      },
+    });
+  }
+
+  return {
+    openProfile,
+    scrollToSection: (destination, focusHeading) => controller.current?.scrollToSection(destination, focusHeading),
+  };
 }

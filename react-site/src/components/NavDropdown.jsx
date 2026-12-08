@@ -60,9 +60,9 @@ export default function NavDropdown({ label, items, open, onOpen, onClose }) {
         <span className="nav-chevron" aria-hidden="true" />
       </button>
       <ul ref={panel} id={id} className="nav-dropdown-panel" inert={!open}>
-        {items.map(({ href, label, divider }) => (
+        {items.map(({ href, label, divider, onSelect }) => (
           <li key={href} className={divider ? "nav-dropdown-divider" : undefined}>
-            <a className="nav-item" href={href} onClick={onClose}>{label}</a>
+            <a className="nav-item" href={href} onClick={(event) => { onSelect?.(event); onClose(); }}>{label}</a>
           </li>
         ))}
       </ul>

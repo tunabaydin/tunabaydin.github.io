@@ -609,7 +609,6 @@ html.home-portal-transition.is-navigating {
 }
 
 .top-nav .nav-inner {
-  display: flex;
   align-items: center;
 
   width: 100%;
