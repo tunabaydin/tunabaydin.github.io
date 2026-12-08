@@ -38,6 +38,7 @@ export default function Welcome() {
   const currentLang = labels[lang] ? lang : "en";
   const text = labels[currentLang];
   const profile = profileLabels[currentLang];
+  const profileReturnState = { profileFrom: location.pathname + location.search + location.hash };
   const submenuId = useId();
   const aboutRef = useRef(null);
   const triggerRef = useRef(null);
@@ -142,8 +143,8 @@ export default function Welcome() {
             </button>
             <div id={submenuId} className="welcome-about-panel" inert={!menuOpen}>
               <div className="welcome-about-links">
-                <Link to={`/${currentLang}/artist/`}>{profile.artist}</Link>
-                <Link to={`/${currentLang}/scientist/`}>{profile.scientist}</Link>
+                <Link to={`/${currentLang}/artist/`} state={profileReturnState}>{profile.artist}</Link>
+                <Link to={`/${currentLang}/scientist/`} state={profileReturnState}>{profile.scientist}</Link>
               </div>
             </div>
           </div>

@@ -38,7 +38,7 @@ function NavLinks({ lang }) {
 
   return (
     <div className="nav-main">
-      <a className="nav-item" href={home + "welcome"}>{beginningLabels[lang]}</a>
+      <a className="nav-item nav-beginning" href={home + "welcome"}>{beginningLabels[lang]}</a>
       <a className="nav-item" href={home + "#top"}>{nav.home}</a>
       {groups.map(({ id, label, items }) => (
         <NavDropdown
@@ -70,6 +70,7 @@ export default function Navbar() {
               key={language}
               className="nav-item lang-item"
               to={localizedLocation(location, language)}
+              state={location.state?.profileFrom ? { profileFrom: location.state.profileFrom } : undefined}
             >
               {language.toUpperCase()}
             </Link>

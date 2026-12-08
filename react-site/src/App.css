@@ -770,3 +770,40 @@ body:has(> #root > .top-nav) {
 html:has(#root[style*="--homepage-cycle"]) {
   overflow-anchor: none;
 }
+
+.top-nav .nav-beginning,
+.top-nav .nav-beginning:hover {
+  color: #fff;
+  background-color: #000;
+  background-image: linear-gradient(rgb(0 0 0 / 58%), rgb(0 0 0 / 58%)), url("/assets/space/12.jpg");
+  background-position: center;
+  background-size: cover;
+}
+
+.top-nav .nav-beginning:hover {
+  text-decoration: underline;
+}
+
+.profile-return a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.profile-return {
+  justify-self: start;
+  padding: 0;
+}
+
+#artist-profile .profile-return {
+  margin-bottom: 16px;
+}
+
+#artist-profile .profile-return a,
+.profile-return a {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 44px;
+  padding-inline: 16px;
+  color: #111;
+}

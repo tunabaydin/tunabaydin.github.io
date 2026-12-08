@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
+import ProfileReturn from "../components/ProfileReturn";
 import { educationDetails, professionalLinks, publications, scientistContent } from "../content/scientistContent";
 import "./Scientist.css";
 
@@ -25,6 +26,7 @@ export default function Scientist() {
     <>
       <Navbar />
       <main className="scientist-profile" aria-labelledby="scientist-name">
+        <ProfileReturn lang={lang} />
         <header className="scientist-panel scientist-intro">
           <img
             className="scientist-portrait"
