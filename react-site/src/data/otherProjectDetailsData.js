@@ -1060,7 +1060,7 @@ no: [
         "12 tbsp water (180 ml)",
         "1 scoop Plantforce protein powder (20 g)",
         "1 heaped tsp honey",
-        "Optional toppings: frozen raspberries and coconut flakes",
+        "Optional toppings: frozen raspberries and coconut flakes, or dark chocolate shavings",
       ],
 
       methodTitle: "Preparation",
@@ -1083,7 +1083,7 @@ no: [
         "12 yemek kaşığı su (180 ml)",
         "1 ölçek Plantforce protein tozu (20 g)",
         "1 dolu çay kaşığı bal",
-        "İsteğe bağlı üzeri için: dondurulmuş frambuaz ve Hindistan cevizi parçaları",
+        "İsteğe bağlı üzeri için: dondurulmuş frambuaz ve Hindistan cevizi parçaları, veya bitter çikolata rendesi",
       ],
 
       methodTitle: "Hazırlanışı",
@@ -1106,7 +1106,7 @@ no: [
         "12 ss vann (180 ml)",
         "1 måleskje Plantforce proteinpulver (20 g)",
         "1 toppet ts honning",
-        "Valgfri topping: frosne bringebær og kokosflak",
+        "Valgfri topping: frosne bringebær og kokosflak, eller mørk sjokolade",
       ],
 
       methodTitle: "Fremgangsmåte",
@@ -1115,8 +1115,17 @@ no: [
     },
   },
 
-  image: "/assets/otherprojects/sweetchia.jpg",
-  imageAlt: "Mango coconut chia protein pudding",
+images: [
+  {
+    src: "/assets/otherprojects/sweetchia.jpg",
+    alt: "Mango coconut chia protein pudding",
+  },
+  {
+    src: "/assets/otherprojects/sweetchiawithdarkchoc.jpg",
+    alt: "Mango coconut chia pudding with dark chocolate",
+  },
+],
+rowClass: "recipe-stacked-images",
 },
 
 

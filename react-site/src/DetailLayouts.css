@@ -70,6 +70,15 @@
   align-items: start;
 }
 
+.recipe-stacked-images .photo-media-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.other-project-card .photo-row.recipe-stacked-images {
+  align-items: start;
+}
+
 .photo-section .photo-text {
   max-width: 460px;
   text-align: left;
