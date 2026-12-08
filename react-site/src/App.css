@@ -555,11 +555,15 @@ body:has(> #root > .top-nav) {
     --home-body-size: clamp(0.975rem, 2.3vw, 1.075rem);
   }
 
+  #root #artist-profile :is(.wrap, .artist-return-row),
+  #root #home-contact .card {
+    width: calc(100% - 2 * var(--home-gutter));
+    max-width: 680px;
+  }
+
   #root #artist-profile .wrap,
   #root #home-contact .card {
     box-sizing: border-box;
-    width: calc(100% - 2 * var(--home-gutter));
-    max-width: 680px;
     margin: clamp(32px, 7vw, 60px) auto;
     padding: var(--home-card-padding);
     border-radius: 18px;
@@ -833,7 +837,8 @@ html:has(#root[style*="--homepage-cycle"]) {
 }
 
 .artist-return-row {
-  width: min(58rem, calc(100% - 2rem));
+  /* The desktop Artist card has an 800px content box plus 48px padding on each side. */
+  max-width: calc(800px + 2 * 48px);
   margin-inline: auto;
   padding-top: clamp(1rem, 4vw, 2.5rem);
 }
