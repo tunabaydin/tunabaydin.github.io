@@ -172,13 +172,14 @@
   gap: 0.65rem;
   width: 100%;
   min-height: 48px;
-  padding: 0.65rem 0.9rem;
+  padding: clamp(1rem, 2.5vw, 1.5rem) 0.9rem;
   border: 0;
   border-radius: inherit;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: clamp(1.55rem, 4vw, 1.85rem);
+  font-size: clamp(1.125rem, 2.5vw, 1.5rem);
+  font-weight: 300;
   cursor: pointer;
 }
 
