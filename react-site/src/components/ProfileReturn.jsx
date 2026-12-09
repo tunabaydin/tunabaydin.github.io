@@ -1,5 +1,6 @@
-import { useLayoutEffect } from "react";
+import { useContext, useLayoutEffect } from "react";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
+import { CinematicLinkContext } from "./cinematicLinkContext";
 import { localizedLocation } from "../locales";
 import { supportedPaths } from "../siteRoutes";
 
@@ -28,6 +29,7 @@ function returnDestination(source, currentPath, lang) {
 
 export default function ProfileReturn({ lang }) {
   const location = useLocation();
+  const cinematic = useContext(CinematicLinkContext);
   const destination = returnDestination(
     location.state?.profileFrom ?? document.referrer,
     location.pathname,
@@ -49,11 +51,21 @@ export default function ProfileReturn({ lang }) {
     }
   }, [returningHome, navigationType]);
 
+  const href = destination ?? `/${lang}/`;
+  const goesHome = new URL(href, window.location.origin).pathname === `/${lang}/`;
+
   function handleBack(event) {
-    if (!canGoBack || event.button !== 0 || event.metaKey ||
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
         event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    navigate(-1);
+
+    if (goesHome && cinematic?.(event, () => {
+      if (canGoBack) navigate(-1);
+      else navigate(href, { state: homepageView ? { homepageView } : undefined });
+    })) return;
+    if (canGoBack) {
+      event.preventDefault();
+      navigate(-1);
+    }
   }
 
   const label = <><span aria-hidden="true">←</span>{destination ? labels[lang].back : labels[lang].home}</>;
@@ -62,7 +74,7 @@ export default function ProfileReturn({ lang }) {
       {returningHome ? (
         <Link to={destination} state={{ homepageView }} onClick={handleBack}>{label}</Link>
       ) : (
-        <a href={destination ?? `/${lang}/`}>{label}</a>
+        <a href={href} onClick={handleBack}>{label}</a>
       )}
     </div>
   );

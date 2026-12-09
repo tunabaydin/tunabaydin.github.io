@@ -20,10 +20,20 @@ export default function CinematicNavigation({ children }) {
     const transition = pending.current;
     if (!transition || location.key === transition.sourceKey) return;
 
-    const arrived = location.pathname + location.search + location.hash;
-    if (!transition.committed || arrived !== transition.destination) {
+    const destination = new URL(transition.destination, window.location.origin);
+    const samePath = location.pathname.replace(/\/$/, "") === destination.pathname.replace(/\/$/, "");
+    if (!transition.committed || !samePath || location.search !== destination.search || location.hash !== destination.hash) {
       clear();
       return;
+    }
+    if (transition.custom) {
+      const root = cover.current.parentElement;
+      if (/^\/(en|tr|no)\/?$/.test(location.pathname)) {
+        // History traversal retains its original entry state. Supply the still beneath its video too.
+        root.querySelector(":scope > .bg-video")?.setAttribute("data-cinematic-home", "true");
+      } else {
+        root.querySelector(":scope > .artist-background")?.setAttribute("data-cinematic-profile", "");
+      }
     }
     // Budget for route rendering while still giving the reveal time to breathe.
     const remaining = Math.max(240, Math.min(440, 820 - (performance.now() - transition.startedAt)));
@@ -31,12 +41,12 @@ export default function CinematicNavigation({ children }) {
     cover.current.dataset.phase = "entering";
   }, [location]);
 
-  function start(event) {
+  function start(event, commit) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
         event.ctrlKey || event.shiftKey || event.altKey) return;
     if (pending.current) {
       event.preventDefault();
-      return;
+      return true;
     }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -46,15 +56,19 @@ export default function CinematicNavigation({ children }) {
     const spaceIndex = returning ? Math.floor(Math.random() * spaceImages.length) : undefined;
     // Start fetching the incoming background while the outgoing scene is still visible.
     const background = new Image();
-    background.src = returning ? spaceImages[spaceIndex].src : "/assets/backgroundphoto_1920x1080.jpg";
+    background.src = returning ? spaceImages[spaceIndex].src
+      : /\/scientist\/?$/.test(pathname) ? "/assets/science/realemulsion.jpg"
+        : "/assets/backgroundphoto_1920x1080.jpg";
     pending.current = {
       state: returning ? { spaceIndex } : { cinematicHome: true },
       sourceKey: location.key,
       destination: pathname + search + hash,
       committed: false,
+      custom: commit,
       startedAt: performance.now(),
     };
     cover.current.dataset.phase = "leaving";
+    return true;
   }
 
   function onAnimationEnd(event) {
@@ -62,7 +76,8 @@ export default function CinematicNavigation({ children }) {
     if (event.animationName === "cinematic-darken" && !pending.current.committed) {
       cover.current.dataset.phase = "covered";
       pending.current.committed = true;
-      navigate(pending.current.destination, { state: pending.current.state });
+      if (pending.current.custom) pending.current.custom();
+      else navigate(pending.current.destination, { state: pending.current.state });
     } else if (event.animationName === "cinematic-reveal") {
       clear();
     }

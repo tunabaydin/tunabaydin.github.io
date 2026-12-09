@@ -1,5 +1,7 @@
-import { useLayoutEffect, useRef } from "react";
+import { useContext, useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
+
+import { CinematicLinkContext } from "../components/cinematicLinkContext";
 
 const storageKey = "homepage-scroll-positions";
 const formField = "#home-contact :is(input, textarea, select, [contenteditable])";
@@ -311,6 +313,7 @@ function setupLoop(hero) {
 
 export default function useHomepageScrollLoop(heroRef, lang) {
   const controller = useRef(null);
+  const cinematic = useContext(CinematicLinkContext);
   const { key, pathname, search, hash, state } = useLocation();
   const navigate = useNavigate();
   const homepageView = state?.homepageView;
@@ -333,8 +336,8 @@ export default function useHomepageScrollLoop(heroRef, lang) {
     const snapshot = controller.current?.rememberView();
     if (!snapshot) return;
 
-    event.preventDefault();
-    navigate(event.currentTarget.pathname, {
+    const destination = event.currentTarget.pathname;
+    const visit = () => navigate(destination, {
       state: {
         profileFrom: pathname + search + hash,
         homepageView: snapshot.view,
@@ -342,6 +345,10 @@ export default function useHomepageScrollLoop(heroRef, lang) {
         homeIndex: snapshot.saved ? window.history.state?.idx : undefined,
       },
     });
+    if (!cinematic?.(event, visit)) {
+      event.preventDefault();
+      visit();
+    }
   }
 
   function openPurchaseContact(event) {

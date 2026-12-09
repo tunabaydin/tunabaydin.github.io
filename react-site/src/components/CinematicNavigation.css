@@ -3,6 +3,10 @@
   background: #111 url("/assets/backgroundphoto_1920x1080.jpg") center / cover no-repeat;
 }
 
+.artist-background[data-cinematic-profile] {
+  background-color: #111;
+}
+
 .cinematic-cover {
   display: none;
   position: fixed;
