@@ -1,6 +1,15 @@
 export const otherProjectsData = [
   {
     title: {
+      en: "Recipes",
+      tr: "Tarifler",
+      no: "Oppskrifter",
+    },
+    slug: "recipes",
+    image: "/assets/otherprojects/proteinpancakes.jpg",
+  },
+  {
+    title: {
   en: "Seasonal Color Analysis",
   tr: "Mevsimsel Renk Analizi",
   no: "Sesongbasert Fargeanalyse",
@@ -53,15 +62,6 @@ export const otherProjectsData = [
     },
     slug: "sculpture",
     image: "/assets/otherprojects/sculpture-cover.jpg",
-  },
-  {
-    title: {
-      en: "Recipes",
-      tr: "Tarifler",
-      no: "Oppskrifter",
-    },
-    slug: "recipes",
-    image: "/assets/otherprojects/saltychia.jpg",
   },
   {
     title: {

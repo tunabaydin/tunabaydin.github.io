@@ -41,12 +41,18 @@ function entryKey() {
 function setupLoop(hero) {
   const root = hero.parentElement;
   const end = root.querySelector("#home-books");
-  const sections = [hero, ...root.querySelectorAll(".home-creative, .home-about, #home-contact")];
+  // Preserve the stored section keys from before Purchase was inserted.
+  const sectionKeys = ["#top", ".home-creative", ".home-about", "#home-contact", ".home-purchase"];
+  const sections = Array.from(root.querySelectorAll(sectionKeys.join(", ")));
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
   const supported = Boolean(window.ResizeObserver && CSS.supports("translate", "0 1px"));
-  const slots = sections.map(element => ({ element, offset: 0 }));
+  const slots = sections.map(element => ({
+    element,
+    offset: 0,
+    key: sectionKeys.findIndex(selector => element.matches(selector)),
+  }));
   let cycle = 0;
   let padding = 0;
   let viewport = 0;
@@ -86,7 +92,7 @@ function setupLoop(hero) {
     const logicalY = y - padding;
     const relative = padding ? modulo(logicalY, cycle) : Math.max(0, logicalY);
     const slot = slots.findLast(({ start }) => start <= relative) ?? slots[0];
-    return { section: slots.indexOf(slot), offset: relative - slot.start };
+    return { section: slot.key, offset: relative - slot.start };
   }
 
   function update() {
@@ -152,7 +158,7 @@ function setupLoop(hero) {
   }
 
   function restore(view) {
-    const slot = slots[view?.section];
+    const slot = slots.find(({ key }) => key === view?.section);
     const offset = view?.offset;
     moveTo(slot && Number.isFinite(offset)
       ? Math.min(slot.start + offset, slot.finish - 1)

@@ -569,7 +569,7 @@ body:has(> #root > .top-nav) {
     border-radius: 18px;
   }
 
-  #root > .home-about + #home-contact .card {
+  #root > .home-purchase + #home-contact .card {
     margin-bottom: max(clamp(32px, 7vw, 60px), calc(var(--footer-height, 0px) + 8px));
   }
 

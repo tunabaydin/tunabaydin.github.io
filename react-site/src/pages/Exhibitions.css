@@ -1,0 +1,184 @@
+.exhibitions-page h2 {
+  margin: 0 0 0.75rem;
+}
+
+.exhibitions-page h3 {
+  margin: 0 0 0.35rem;
+}
+
+.exhibitions-page .card p {
+  margin: 0.25rem 0;
+}
+
+:is(.exhibitions-page, .home-exhibitions, .home-purchase) a:not(.etsy-shop-link) {
+  color: #07566b;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.exhibition-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-block: 1rem 0.75rem;
+}
+
+.exhibition-single {
+  margin-top: 1rem;
+  max-width: 24rem;
+}
+
+.exhibition-thumbnail {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: zoom-in;
+}
+
+.exhibition-thumbnail:disabled {
+  cursor: default;
+}
+
+.exhibition-photo {
+  display: grid;
+  place-items: center;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e2e9eb;
+  color: #294147;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.exhibition-photo > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  object-fit: cover;
+  visibility: hidden;
+}
+
+.exhibition-photo > img[data-ready] {
+  visibility: visible;
+}
+
+.exhibition-lightbox {
+  max-width: min(95vw, 68rem);
+  max-height: 94dvh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: white;
+}
+
+.exhibition-lightbox::backdrop {
+  background: rgb(0 0 0 / 88%);
+}
+
+.exhibition-lightbox-content {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+
+.exhibition-lightbox img {
+  display: block;
+  max-width: 100%;
+  max-height: min(74dvh, calc(94dvh - 7rem));
+  object-fit: contain;
+  margin: 0;
+}
+
+.exhibition-lightbox-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.exhibition-lightbox-controls button {
+  min-height: 44px;
+  padding-inline: 0.65rem;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+  background: #242424;
+  color: white;
+  cursor: pointer;
+}
+
+.exhibition-lightbox-controls button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.exhibition-photo-index {
+  font-size: 0.85rem;
+}
+
+.card.home-exhibitions,
+.card.home-purchase {
+  width: min(calc(100% - 2rem), 56rem);
+  box-sizing: border-box;
+  margin: 2rem auto;
+  padding: clamp(0.9rem, 3vw, 1.5rem);
+}
+
+.home-exhibitions h3,
+.home-purchase h2,
+.purchase-options h3 {
+  margin: 0 0 0.6rem;
+}
+
+.card.home-exhibitions p {
+  margin: 0.15rem 0;
+}
+
+.home-exhibitions a {
+  display: inline-block;
+  margin-top: 0.4rem;
+}
+
+.home-purchase {
+  position: relative;
+  z-index: 1;
+}
+
+.purchase-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.purchase-options h3 {
+  font-size: 1rem;
+}
+
+.purchase-options a {
+  display: block;
+  width: fit-content;
+  margin: 0.25rem auto;
+}
+
+.exhibition-announcement .exhibition-photo {
+  width: min(16rem, 100%, 23svh);
+  aspect-ratio: 3 / 2;
+  margin-inline: auto;
+}
+
+@media (max-width: 560px) {
+  .exhibition-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .purchase-options {
+    grid-template-columns: 1fr;
+  }
+}
