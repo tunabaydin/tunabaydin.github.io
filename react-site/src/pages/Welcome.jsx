@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
+import { CinematicLinkContext } from "../components/cinematicLinkContext";
 import { languageTags, localizedLocation } from "../locales";
 import { spaceImages } from "../data/spaceImages";
 import { profileLabels } from "./profileLabels";
@@ -35,6 +36,7 @@ const labels = {
 export default function Welcome() {
   const { lang } = useParams();
   const location = useLocation();
+  const enterHomepage = useContext(CinematicLinkContext);
   const currentLang = labels[lang] ? lang : "en";
   const text = labels[currentLang];
   const profile = profileLabels[currentLang];
@@ -67,7 +69,9 @@ export default function Welcome() {
   }, [menuOpen]);
 
   const [spaceIndex, setSpaceIndex] = useState(
-    () => Math.floor(Math.random() * spaceImages.length)
+    () => spaceImages[location.state?.spaceIndex]
+      ? location.state.spaceIndex
+      : Math.floor(Math.random() * spaceImages.length)
   );
 
   const space = spaceImages[spaceIndex];
@@ -149,8 +153,8 @@ export default function Welcome() {
             </div>
           </div>
 
-          <Link to={`/${currentLang}#home-art`}>{text.art}</Link>
-          <Link to={`/${currentLang}`}>{text.explore}</Link>
+          <Link to={`/${currentLang}#home-art`} onClick={enterHomepage}>{text.art}</Link>
+          <Link to={`/${currentLang}`} onClick={enterHomepage}>{text.explore}</Link>
           <button type="button" onClick={nextSpace}>{text.another}</button>
         </div>
       </div>

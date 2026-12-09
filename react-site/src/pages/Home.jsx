@@ -1,6 +1,6 @@
 import SiteImage from "../components/SiteImage";
 import { useLayoutEffect, useRef } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { siteContent } from "../content/siteContent";
 import pastLivesVideo from "../../../assets/pastlives/pastlivesnewsmall.mp4";
 import AiDisclosureBadge from "../components/AiDisclosureBadge";
@@ -23,6 +23,7 @@ const verticalLabels = {
 
 export default function Home() {
   const { lang } = useParams();
+  const { state } = useLocation();
   const content = siteContent[lang] || siteContent.en;
   const hero = content.hero;
 
@@ -35,7 +36,7 @@ export default function Home() {
 
   return (
     <>
-      <div className="bg-video">
+      <div className="bg-video" data-cinematic-home={state?.cinematicHome || undefined}>
         <video ref={backgroundRef} data-src="/assets/background.mp4" loop muted playsInline preload="none" />
       </div>
 
