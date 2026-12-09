@@ -28,7 +28,7 @@ export default function Home() {
 
   const carouselRef = useRef(null);
   const backgroundRef = useRef(null);
-  const { scrollToSection, openProfile } = useHomepageScrollLoop(carouselRef, lang);
+  const { scrollToSection, openProfile, openPurchaseContact } = useHomepageScrollLoop(carouselRef, lang);
   const arrowLabels = verticalLabels[lang] || verticalLabels.en;
 
   useLayoutEffect(() => setupHeroCarousel(carouselRef.current, lang, backgroundRef.current), [lang]);
@@ -202,7 +202,7 @@ export default function Home() {
         <OtherProjects />
       </section>
       <HomeAbout lang={lang} labels={content.nav} onProfileOpen={openProfile} />
-      <HomePurchase lang={lang} />
+      <HomePurchase lang={lang} onContact={openPurchaseContact} />
       <ContactSection />
       {/* Replace this legacy anchor with BooksSection when restoring it. */}
       <span id="home-books" aria-hidden="true" />
