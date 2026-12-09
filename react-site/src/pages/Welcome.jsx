@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
+import { CinematicLinkContext } from "../components/cinematicLinkContext";
 import { languageTags, localizedLocation } from "../locales";
 import { spaceImages } from "../data/spaceImages";
 import { profileLabels } from "./profileLabels";
@@ -35,6 +36,7 @@ const labels = {
 export default function Welcome() {
   const { lang } = useParams();
   const location = useLocation();
+  const transition = useContext(CinematicLinkContext)?.start;
   const currentLang = labels[lang] ? lang : "en";
   const text = labels[currentLang];
   const profile = profileLabels[currentLang];
@@ -67,7 +69,9 @@ export default function Welcome() {
   }, [menuOpen]);
 
   const [spaceIndex, setSpaceIndex] = useState(
-    () => Math.floor(Math.random() * spaceImages.length)
+    () => spaceImages[location.state?.spaceIndex]
+      ? location.state.spaceIndex
+      : Math.floor(Math.random() * spaceImages.length)
   );
 
   const space = spaceImages[spaceIndex];
@@ -143,14 +147,14 @@ export default function Welcome() {
             </button>
             <div id={submenuId} className="welcome-about-panel" inert={!menuOpen}>
               <div className="welcome-about-links">
-                <Link to={`/${currentLang}/artist/`} state={profileReturnState}>{profile.artist}</Link>
-                <Link to={`/${currentLang}/scientist/`} state={profileReturnState}>{profile.scientist}</Link>
+                <Link to={`/${currentLang}/artist/`} state={profileReturnState} onClick={transition}>{profile.artist}</Link>
+                <Link to={`/${currentLang}/scientist/`} state={profileReturnState} onClick={transition}>{profile.scientist}</Link>
               </div>
             </div>
           </div>
 
-          <Link to={`/${currentLang}#home-art`}>{text.art}</Link>
-          <Link to={`/${currentLang}`}>{text.explore}</Link>
+          <Link to={`/${currentLang}#home-art`} onClick={transition}>{text.art}</Link>
+          <Link to={`/${currentLang}`} onClick={transition}>{text.explore}</Link>
           <button type="button" onClick={nextSpace}>{text.another}</button>
         </div>
       </div>

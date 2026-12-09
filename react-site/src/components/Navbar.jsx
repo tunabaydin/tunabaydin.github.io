@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { languageTags, localizedLocation } from "../locales";
 import { exhibitionsContent } from "../content/exhibitionsContent";
 import { siteContent } from "../content/siteContent";
 import { profileLabels } from "../pages/profileLabels";
 import useFixedElementHeight from "../hooks/useFixedElementHeight";
+import { CinematicLinkContext } from "./cinematicLinkContext";
 import NavDropdown from "./NavDropdown";
 
 const beginningLabels = {
@@ -60,13 +61,15 @@ export default function Navbar({ onProfileOpen }) {
   const { lang = "en" } = useParams();
   const navRef = useFixedElementHeight("--nav-height", lang);
   const location = useLocation();
+  const returnToWelcome = useContext(CinematicLinkContext)?.start;
+  const isHome = location.pathname.replace(/\/$/, "") === `/${lang}`;
 
   return (
     <nav ref={navRef} className="top-nav" aria-label="Primary">
       <div className="nav-inner">
         <div className="nav-brand">
           <span className="nav-logo-slot" aria-hidden="true" />
-          <a className="nav-item nav-beginning" href={`/${lang}/welcome`}>{beginningLabels[lang]}</a>
+          <a className="nav-item nav-beginning" href={`/${lang}/welcome`} onClick={isHome ? returnToWelcome : undefined}>{beginningLabels[lang]}</a>
         </div>
         <NavLinks key={location.key} lang={lang} onProfileOpen={onProfileOpen} />
         <div className="nav-lang" aria-label="Language">

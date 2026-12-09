@@ -1,7 +1,8 @@
+import { CinematicLinkContext } from "../components/cinematicLinkContext";
 import SiteImage from "../components/SiteImage";
 import DetailVideo from "../components/DetailVideo";
-import { useEffect } from "react";
-import { useLocation, useParams, Navigate, useSearchParams } from "react-router-dom";
+import { useContext, useEffect } from "react";
+import { useLocation, useNavigate, useParams, Navigate, useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { otherProjectDetailsData } from "../data/otherProjectDetailsData";
@@ -49,11 +50,13 @@ const turkishBaseContent = {
 
 
 export default function ProjectDetail() {
+  const cinematic = useContext(CinematicLinkContext);
+  const navigate = useNavigate();
   const { lang, slug } = useParams();
   const currentLang = lang || "en";
   const content = siteContent[currentLang] || siteContent.en;
   const project = otherProjectDetailsData[slug];
-  const { hash } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
     const anchor = slug === "collage" ? "#snowflake"
@@ -100,18 +103,15 @@ const selectedRecipe =
     ? project?.rows?.[Number(selectedRecipeIndex)] || null
     : null;
 
-const openRecipe = (row) => {
+const selectRecipe = (row) => {
   const next = new URLSearchParams(searchParams);
-  next.set("recipe", String(project.rows.indexOf(row)));
-  setSearchParams(next);
-  window.scrollTo({ top: 0, behavior: "smooth" });
-};
-
-const closeRecipe = () => {
-  const next = new URLSearchParams(searchParams);
-  next.delete("recipe");
-  setSearchParams(next);
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (row) next.set("recipe", String(project.rows.indexOf(row)));
+  else next.delete("recipe");
+  const search = next.size ? `?${next}` : "";
+  if (!cinematic?.begin(pathname + search + hash)) {
+    navigate({ pathname, search, hash });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
 };
 
 
@@ -287,7 +287,7 @@ return matchesFilter && matchesSearch;
         key={project.rows.indexOf(row)}
         type="button"
         className="recipe-grid-card"
-        onClick={() => openRecipe(row)}
+        onClick={() => selectRecipe(row)}
       >
         <SiteImage
           src={row.image || row.images?.[0]?.src}
@@ -309,7 +309,7 @@ return matchesFilter && matchesSearch;
 
 {slug === "recipes" && selectedRecipe && (
   <div className="recipe-back">
-    <button type="button" onClick={closeRecipe}>
+    <button type="button" onClick={() => selectRecipe()}>
       ← {currentLang === "tr"
         ? "Tariflere dön"
         : currentLang === "no"

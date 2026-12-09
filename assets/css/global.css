@@ -590,15 +590,6 @@ html, body {
   50% { opacity: 0.28; }
 }
 
-html.home-portal-transition {
-  opacity: 1;
-  transition: opacity 220ms ease;
-}
-
-html.home-portal-transition.is-navigating {
-  opacity: 0;
-}
-    
     /* Translucent navigation */
 .top-nav {
   position: fixed;
