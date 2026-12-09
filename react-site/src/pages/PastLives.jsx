@@ -1,19 +1,24 @@
+import { CinematicLinkContext } from "../components/cinematicLinkContext";
+import { useContext } from "react";
 import SiteImage from "../components/SiteImage";
 import DetailVideo from "../components/DetailVideo";
 
 import Navbar from "../components/Navbar";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { artData } from "../data/artData";
 import { siteContent } from "../content/siteContent";
 import Footer from "../components/Footer";
 
 export default function PastLives() {
+  const cinematic = useContext(CinematicLinkContext);
+  const navigate = useNavigate();
+  const { pathname, hash } = useLocation();
   const { lang } = useParams();
   const currentLang = lang || "en";
   const content = siteContent[currentLang] || siteContent.en;
   const pastLives = content.pastLives || siteContent.en.pastLives;
 
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const from = searchParams.get("from");
   const previousArtwork = artData.find((item) => item.slug === from);
 
@@ -83,24 +88,21 @@ export default function PastLives() {
     (chapter) => chapter.id === searchParams.get("chapter")
   );
 
-  const openChapter = (chapter) => {
-    if (chapter.artworkSlug) {
-      window.location.assign(`/${currentLang}/${chapter.artworkSlug}/?from=pastlives`);
+  const selectChapter = (chapter) => {
+    if (chapter?.artworkSlug) {
+      const href = `/${currentLang}/${chapter.artworkSlug}/?from=pastlives`;
+      if (!cinematic?.begin(href)) window.location.assign(href);
       return;
     }
-
     const next = new URLSearchParams(searchParams);
-    next.set("chapter", chapter.id);
-    setSearchParams(next);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (chapter) next.set("chapter", chapter.id);
+    else next.delete("chapter");
+    const search = next.size ? `?${next}` : "";
+    if (!cinematic?.begin(pathname + search + hash)) {
+      navigate({ pathname, search, hash });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
   };
-
- const closeChapter = () => {
-  const next = new URLSearchParams(searchParams);
-  next.delete("chapter");
-  setSearchParams(next);
-  window.scrollTo({ top: 0, behavior: "smooth" });
-};
 
 
 if (selectedChapter && !selectedChapter.artworkSlug) {
@@ -247,7 +249,7 @@ if (selectedChapter && !selectedChapter.artworkSlug) {
                     key={chapter.id}
                     type="button"
                     className="recipe-grid-card"
-                    onClick={() => openChapter(chapter)}
+                    onClick={() => selectChapter(chapter)}
                   >
                     {chapter.image ? (
                       <SiteImage
@@ -278,7 +280,7 @@ if (selectedChapter && !selectedChapter.artworkSlug) {
           ) : (
             <>
               <div className="recipe-back">
-                <button type="button" onClick={closeChapter}>
+                <button type="button" onClick={() => selectChapter()}>
                   ← {label.chapters}
                 </button>
               </div>

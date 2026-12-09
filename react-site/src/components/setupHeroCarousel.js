@@ -77,7 +77,6 @@ export default function setupHeroCarousel(carousel, lang, background) {
   let explicitVideo = false;
   let temporarilyHidden = false;
   let manualUntil = 0;
-  let portalTimer;
   let trackWidth = track.clientWidth;
   let backgroundTimer;
   let carouselInView = false;
@@ -238,12 +237,6 @@ export default function setupHeroCarousel(carousel, lang, background) {
     pauseButton.toggleAttribute("data-paused", paused);
   }
 
-  function clearPortal() {
-    window.clearTimeout(portalTimer);
-    portalTimer = undefined;
-    document.documentElement.classList.remove("home-portal-transition", "is-navigating");
-  }
-
   videos.forEach((video) => {
     if (!video) return;
     video.pause();
@@ -368,9 +361,8 @@ export default function setupHeroCarousel(carousel, lang, background) {
     releasePointer();
     updatePlayback();
   });
-  listen(window, "pageshow", (event) => {
+  listen(window, "pageshow", () => {
     temporarilyHidden = false;
-    if (event.persisted) clearPortal();
     updatePlayback();
   });
   const resize = new ResizeObserver(() => {
@@ -389,20 +381,10 @@ export default function setupHeroCarousel(carousel, lang, background) {
   const timer = window.setInterval(() => {
     const focused = document.activeElement;
     if (paused || document.hidden || temporarilyHidden || pointerDown || mouseOver ||
-        settling || portalTimer !== undefined || performance.now() < manualUntil ||
+        settling || performance.now() < manualUntil ||
         (carousel.contains(focused) && focused !== pauseButton)) return;
     navigate({ step: direction });
   }, interval);
-
-  const portal = originals[0].querySelector(".hero-link");
-  listen(portal, "click", (event) => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-        event.shiftKey || event.altKey || motion.matches) return;
-    event.preventDefault();
-    if (portalTimer !== undefined) return;
-    document.documentElement.classList.add("home-portal-transition", "is-navigating");
-    portalTimer = window.setTimeout(() => window.location.assign(portal.href), 220);
-  });
 
   return () => {
     listeners.abort();
@@ -413,7 +395,6 @@ export default function setupHeroCarousel(carousel, lang, background) {
     carousel.style.removeProperty("--hero-sound-right");
     window.clearInterval(timer);
     window.clearTimeout(settleTimer);
-    clearPortal();
     waterBackground.stop();
     track.scrollTo({ left: track.scrollLeft, behavior: "instant" });
     videos.forEach((video) => {

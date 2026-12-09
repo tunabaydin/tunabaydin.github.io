@@ -345,7 +345,7 @@ export default function useHomepageScrollLoop(heroRef, lang) {
         homeIndex: snapshot.saved ? window.history.state?.idx : undefined,
       },
     });
-    if (!cinematic?.(event, visit)) {
+    if (!cinematic?.start(event, visit)) {
       event.preventDefault();
       visit();
     }

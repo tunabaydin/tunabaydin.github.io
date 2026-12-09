@@ -61,7 +61,7 @@ export default function Navbar({ onProfileOpen }) {
   const { lang = "en" } = useParams();
   const navRef = useFixedElementHeight("--nav-height", lang);
   const location = useLocation();
-  const returnToWelcome = useContext(CinematicLinkContext);
+  const returnToWelcome = useContext(CinematicLinkContext)?.start;
   const isHome = location.pathname.replace(/\/$/, "") === `/${lang}`;
 
   return (

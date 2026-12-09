@@ -36,7 +36,7 @@ const labels = {
 export default function Welcome() {
   const { lang } = useParams();
   const location = useLocation();
-  const enterHomepage = useContext(CinematicLinkContext);
+  const transition = useContext(CinematicLinkContext)?.start;
   const currentLang = labels[lang] ? lang : "en";
   const text = labels[currentLang];
   const profile = profileLabels[currentLang];
@@ -147,14 +147,14 @@ export default function Welcome() {
             </button>
             <div id={submenuId} className="welcome-about-panel" inert={!menuOpen}>
               <div className="welcome-about-links">
-                <Link to={`/${currentLang}/artist/`} state={profileReturnState}>{profile.artist}</Link>
-                <Link to={`/${currentLang}/scientist/`} state={profileReturnState}>{profile.scientist}</Link>
+                <Link to={`/${currentLang}/artist/`} state={profileReturnState} onClick={transition}>{profile.artist}</Link>
+                <Link to={`/${currentLang}/scientist/`} state={profileReturnState} onClick={transition}>{profile.scientist}</Link>
               </div>
             </div>
           </div>
 
-          <Link to={`/${currentLang}#home-art`} onClick={enterHomepage}>{text.art}</Link>
-          <Link to={`/${currentLang}`} onClick={enterHomepage}>{text.explore}</Link>
+          <Link to={`/${currentLang}#home-art`} onClick={transition}>{text.art}</Link>
+          <Link to={`/${currentLang}`} onClick={transition}>{text.explore}</Link>
           <button type="button" onClick={nextSpace}>{text.another}</button>
         </div>
       </div>

@@ -3,7 +3,7 @@
   background: #111 url("/assets/backgroundphoto_1920x1080.jpg") center / cover no-repeat;
 }
 
-.artist-background[data-cinematic-profile] {
+.bg-image[data-cinematic-profile] {
   background-color: #111;
 }
 
@@ -21,25 +21,29 @@
 }
 
 .cinematic-cover[data-phase="leaving"] {
-  animation: cinematic-darken 380ms ease-in both;
+  animation: cinematic-darken var(--cinematic-exit-duration, 200ms) ease-in both;
+}
+
+.cinematic-cover[data-portal] {
+  --cinematic-exit-duration: 380ms;
 }
 
 .cinematic-cover[data-phase="entering"] {
   animation: cinematic-reveal var(--cinematic-reveal-duration, 440ms) ease-out both;
 }
 
-#root:has(> .cinematic-cover[data-phase="leaving"])
+#root:has(> .cinematic-cover[data-portal][data-phase="leaving"])
   > .welcome-page :is(.welcome-content, .welcome-languages, .welcome-credit) {
   opacity: 0;
   transition: opacity 240ms ease-out;
 }
 
-#root:has(> .cinematic-cover[data-phase="leaving"]) > .welcome-page .welcome-background {
+#root:has(> .cinematic-cover[data-portal][data-phase="leaving"]) > .welcome-page .welcome-background {
   scale: 1.09;
   transition: scale 380ms cubic-bezier(0.52, 0.06, 0.8, 0.56), filter 420ms ease;
 }
 
-#root:has(> .cinematic-cover[data-phase="entering"]) > .welcome-page .welcome-background {
+#root:has(> .cinematic-cover[data-portal][data-phase="entering"]) > .welcome-page .welcome-background {
   animation: cosmic-drift 20s linear infinite alternate, cinematic-arrive var(--cinematic-reveal-duration, 440ms) ease-out both;
 }
 
@@ -63,12 +67,12 @@
     animation-duration: 1ms;
   }
 
-  #root:has(> .cinematic-cover[data-phase="leaving"])
+  #root:has(> .cinematic-cover[data-portal][data-phase="leaving"])
     > .welcome-page :is(.welcome-content, .welcome-languages, .welcome-credit, .welcome-background) {
     transition: none;
   }
 
-  #root:has(> .cinematic-cover[data-phase]) > .welcome-page .welcome-background {
+  #root:has(> .cinematic-cover[data-portal][data-phase]) > .welcome-page .welcome-background {
     scale: none;
     animation: none;
   }

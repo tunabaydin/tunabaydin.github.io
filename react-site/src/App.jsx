@@ -1,6 +1,7 @@
 import "./App.css";
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { CinematicLinkContext } from "./components/cinematicLinkContext";
 import { languageTags, localizedLocation } from "./locales";
 import { redirectForLocation, supportedPaths } from "./siteRoutes";
 import Home from "./pages/Home";
@@ -19,6 +20,7 @@ const notFoundLabels = {
 };
 
 function NotFound() {
+  const transition = useContext(CinematicLinkContext)?.start;
   const { lang } = useParams();
   const normalized = lang?.toLowerCase();
   const language = Object.hasOwn(languageTags, normalized) ? normalized : "en";
@@ -32,7 +34,7 @@ function NotFound() {
     <main className="page">
       <div className="card">
         <h1>{heading}</h1>
-        <Link to={`/${language}/`}>{home}</Link>
+        <Link to={`/${language}/`} onClick={transition}>{home}</Link>
       </div>
     </main>
   );
