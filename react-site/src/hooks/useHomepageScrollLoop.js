@@ -41,12 +41,18 @@ function entryKey() {
 function setupLoop(hero) {
   const root = hero.parentElement;
   const end = root.querySelector("#home-books");
-  const sections = [hero, ...root.querySelectorAll(".home-creative, .home-about, #home-contact")];
+  // Preserve the stored section keys from before Purchase was inserted.
+  const sectionKeys = ["#top", ".home-creative", ".home-about", "#home-contact", ".home-purchase"];
+  const sections = Array.from(root.querySelectorAll(sectionKeys.join(", ")));
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
   const supported = Boolean(window.ResizeObserver && CSS.supports("translate", "0 1px"));
-  const slots = sections.map(element => ({ element, offset: 0 }));
+  const slots = sections.map(element => ({
+    element,
+    offset: 0,
+    key: sectionKeys.findIndex(selector => element.matches(selector)),
+  }));
   let cycle = 0;
   let padding = 0;
   let viewport = 0;
@@ -86,7 +92,7 @@ function setupLoop(hero) {
     const logicalY = y - padding;
     const relative = padding ? modulo(logicalY, cycle) : Math.max(0, logicalY);
     const slot = slots.findLast(({ start }) => start <= relative) ?? slots[0];
-    return { section: slots.indexOf(slot), offset: relative - slot.start };
+    return { section: slot.key, offset: relative - slot.start };
   }
 
   function update() {
@@ -152,7 +158,7 @@ function setupLoop(hero) {
   }
 
   function restore(view) {
-    const slot = slots[view?.section];
+    const slot = slots.find(({ key }) => key === view?.section);
     const offset = view?.offset;
     moveTo(slot && Number.isFinite(offset)
       ? Math.min(slot.start + offset, slot.finish - 1)
@@ -216,16 +222,17 @@ function setupLoop(hero) {
     return true;
   }
 
-  function scrollToSection(destination, focusHeading) {
+  function scrollToSection(destination, focusHeading, fromPurchase = false) {
     const target = root.querySelector(`#home-${destination}`);
     const slot = slots.find(({ element }) => element === target);
     if (!slot) return;
     const heading = focusHeading ? target.querySelector("h1, h2") : null;
     const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
     const naturalTop = origin + slot.start - margin;
-    const previousTurn = destination === "contact" ? -cycle : 0;
+    const source = fromPurchase ? slots.find(({ element }) => element.matches(".home-purchase")) : slots[0];
+    const previousTurn = destination === "contact" && !fromPurchase ? -cycle : 0;
     const top = padding
-      ? padding + slots[0].offset + previousTurn + naturalTop
+      ? padding + source.offset + previousTurn + naturalTop
       : Math.max(0, Math.min(naturalTop, origin + cycle - viewport));
 
     clearSectionScroll();
@@ -276,12 +283,16 @@ function setupLoop(hero) {
       position = capture(readY());
       return { view: position, saved: save() };
     },
-    navigate(hash, restoreHistory, homepageView) {
+    navigate(hash, restoreHistory, homepageView, purchaseContact) {
       save();
       key = entryKey();
       // This entry stores a logical offset. Native POP restoration uses physical pixels.
       window.history.scrollRestoration = "manual";
       const saved = restoreHistory && key ? readPositions()[key] : null;
+      if (purchaseContact && !restoreHistory) {
+        scrollToSection("contact", purchaseContact.focusHeading, true);
+        return;
+      }
       measure(null, true);
       if (saved || homepageView) restore(saved || homepageView);
       else if (hash) positionAnchor(hash);
@@ -303,6 +314,7 @@ export default function useHomepageScrollLoop(heroRef, lang) {
   const { key, pathname, search, hash, state } = useLocation();
   const navigate = useNavigate();
   const homepageView = state?.homepageView;
+  const purchaseContact = state?.purchaseContact;
   const navigationType = useNavigationType();
 
   useLayoutEffect(() => {
@@ -312,8 +324,8 @@ export default function useHomepageScrollLoop(heroRef, lang) {
   }, [heroRef]);
 
   useLayoutEffect(() => {
-    controller.current.navigate(hash, navigationType === "POP", homepageView);
-  }, [hash, key, lang, navigationType, homepageView]);
+    controller.current.navigate(hash, navigationType === "POP", homepageView, purchaseContact);
+  }, [hash, key, lang, navigationType, homepageView, purchaseContact]);
 
   function openProfile(event) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
@@ -332,8 +344,20 @@ export default function useHomepageScrollLoop(heroRef, lang) {
     });
   }
 
+  function openPurchaseContact(event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey || !controller.current) return;
+    event.preventDefault();
+    event.currentTarget.focus({ preventScroll: true });
+    controller.current.rememberView();
+    navigate(event.currentTarget.pathname + event.currentTarget.hash, {
+      state: { purchaseContact: { focusHeading: event.detail === 0 } },
+    });
+  }
+
   return {
     openProfile,
+    openPurchaseContact,
     scrollToSection: (destination, focusHeading) => controller.current?.scrollToSection(destination, focusHeading),
   };
 }

@@ -7,6 +7,8 @@ import AiDisclosureBadge from "../components/AiDisclosureBadge";
 import Navbar from "../components/Navbar";
 import ArtGallery from "../components/ArtGallery";
 import OtherProjects from "../components/OtherProjects";
+import { ExhibitionSlide, HomeExhibitions } from "../components/HomeExhibitions";
+import HomePurchase from "../components/HomePurchase";
 import HomeAbout from "../components/HomeAbout";
 import ContactSection from "../components/ContactSection";
 import Footer from "../components/Footer";
@@ -26,7 +28,7 @@ export default function Home() {
 
   const carouselRef = useRef(null);
   const backgroundRef = useRef(null);
-  const { scrollToSection, openProfile } = useHomepageScrollLoop(carouselRef, lang);
+  const { scrollToSection, openProfile, openPurchaseContact } = useHomepageScrollLoop(carouselRef, lang);
   const arrowLabels = verticalLabels[lang] || verticalLabels.en;
 
   useLayoutEffect(() => setupHeroCarousel(carouselRef.current, lang, backgroundRef.current), [lang]);
@@ -122,6 +124,8 @@ export default function Home() {
             </div>
           )}
 
+          <ExhibitionSlide lang={lang} />
+
           <div className="hero-slide hero-slide--intro" data-type="intro">
   <div className="hero-overlay" />
 
@@ -194,9 +198,11 @@ export default function Home() {
       <section id="home-creative" className="home-creative" aria-labelledby="home-creative-title">
         <h2 id="home-creative-title" className="section-title" tabIndex={-1}>{content.nav.creative}</h2>
         <ArtGallery />
+        <HomeExhibitions lang={lang} />
         <OtherProjects />
       </section>
       <HomeAbout lang={lang} labels={content.nav} onProfileOpen={openProfile} />
+      <HomePurchase lang={lang} onContact={openPurchaseContact} />
       <ContactSection />
       {/* Replace this legacy anchor with BooksSection when restoring it. */}
       <span id="home-books" aria-hidden="true" />

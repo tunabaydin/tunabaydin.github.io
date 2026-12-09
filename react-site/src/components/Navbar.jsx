@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { languageTags, localizedLocation } from "../locales";
+import { exhibitionsContent } from "../content/exhibitionsContent";
 import { siteContent } from "../content/siteContent";
 import { profileLabels } from "../pages/profileLabels";
 import useFixedElementHeight from "../hooks/useFixedElementHeight";
@@ -22,6 +23,7 @@ function NavLinks({ lang, onProfileOpen }) {
       label: nav.creative,
       items: [
         { href: home + "#home-art", label: nav.art },
+        { href: home + "exhibitions/", label: exhibitionsContent[lang].title },
         { href: home + "#home-projects", label: nav.projects },
       ],
     },
