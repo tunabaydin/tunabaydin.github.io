@@ -123,17 +123,14 @@
   font-size: 0.85rem;
 }
 
-.card.home-exhibitions,
-.card.home-purchase {
+.card.home-exhibitions {
   width: min(calc(100% - 2rem), 56rem);
   box-sizing: border-box;
   margin: 2rem auto;
   padding: clamp(0.9rem, 3vw, 1.5rem);
 }
 
-.home-exhibitions h3,
-.home-purchase h2,
-.purchase-options h3 {
+.home-exhibitions h3 {
   margin: 0 0 0.6rem;
 }
 
@@ -146,25 +143,115 @@
   margin-top: 0.4rem;
 }
 
-.home-purchase {
+.home-purchase,
+.home-purchase + #home-contact {
+  --purchase-gap: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.card.home-purchase {
   position: relative;
   z-index: 1;
+  box-sizing: border-box;
+  width: min(calc(100% - 2rem), 56rem);
+  margin: var(--purchase-gap) auto 0;
+  padding: 0;
+}
+
+#root > .home-purchase + #home-contact .card {
+  margin-top: var(--purchase-gap);
+}
+
+.home-purchase h2 {
+  margin: 0;
+}
+
+.purchase-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(1.55rem, 4vw, 1.85rem);
+  cursor: pointer;
+}
+
+.purchase-trigger:focus-visible {
+  outline-offset: -4px;
+}
+
+.purchase-chevron {
+  flex: none;
+  width: 0.42em;
+  height: 0.42em;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: translateY(-0.1em) rotate(45deg);
+  transition: transform 220ms ease;
+}
+
+.purchase-trigger[aria-expanded="true"] .purchase-chevron {
+  transform: translateY(0.12em) rotate(225deg);
+}
+
+.purchase-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 220ms ease, opacity 180ms ease;
+}
+
+.home-purchase:has(.purchase-trigger[aria-expanded="true"]) .purchase-reveal {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.purchase-options-clip {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .purchase-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.65rem;
+  padding: 0.15rem 0.75rem 0.75rem;
 }
 
-.purchase-options h3 {
+.purchase-option {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: clamp(0.65rem, 2vw, 1rem);
+  border: 1px solid rgb(0 0 0 / 10%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 70%);
+  overflow-wrap: anywhere;
+}
+
+.purchase-option h3 {
+  margin: 0 0 0.2rem;
   font-size: 1rem;
 }
 
-.purchase-options a {
-  display: block;
-  width: fit-content;
-  margin: 0.25rem auto;
+@media (max-width: 480px) {
+  .card.home-purchase {
+    max-width: 20rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .purchase-reveal,
+  .purchase-chevron {
+    transition: none;
+  }
 }
 
 .exhibition-announcement .exhibition-photo {
@@ -180,5 +267,6 @@
 
   .purchase-options {
     grid-template-columns: 1fr;
+    grid-auto-rows: 1fr;
   }
 }
