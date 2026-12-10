@@ -35,12 +35,19 @@ const responsiveImages = new Set([
   "/assets/pastlives/earlyhuman.jpg",
 ]);
 
+// The single-column chapter cards reach about 1,040 device pixels at 3×.
+const highDensityChapterImages = new Set([
+  "/assets/art/thewaterplanet.jpg",
+  "/assets/pastlives/earlyhuman.jpg",
+]);
+
 export function thumbnailSources(src) {
   if (!responsiveImages.has(src)) return { src };
 
   const stem = src.slice(0, src.lastIndexOf("."));
+  const widths = highDensityChapterImages.has(src) ? [360, 560, 800, 1120] : [360, 560, 800];
   return {
     src: `${stem}-thumb-560.webp`,
-    srcSet: [360, 560, 800].map((width) => `${stem}-thumb-${width}.webp ${width}w`).join(", "),
+    srcSet: widths.map((width) => `${stem}-thumb-${width}.webp ${width}w`).join(", "),
   };
 }
