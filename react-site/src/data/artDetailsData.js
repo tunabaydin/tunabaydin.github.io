@@ -273,13 +273,10 @@ description: {
       ]
     },
 
-    extraMedia: [
-      {
-        type: "image",
-        src: "/assets/art/emulsiondecoration.jpg",
-        alt: "Emulsion decoration detail",
-      },
-    ],
+    descriptionImage: {
+      src: "/assets/art/emulsiondecoration.jpg",
+      alt: "Emulsion decoration detail",
+    },
   },
 
   plant: {

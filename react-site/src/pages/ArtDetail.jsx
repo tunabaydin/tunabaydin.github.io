@@ -14,6 +14,7 @@ export default function ArtDetail() {
 
   const artwork = artData.find((item) => item.slug === slug);
   const artworkDetails = artDetailsData[slug];
+  const descriptionImage = artworkDetails?.descriptionImage;
   const [searchParams] = useSearchParams();
 
 const fromPastLives =
@@ -146,7 +147,7 @@ const backToChapters = {
   </div>
 ) : (
   
-  <div className="art-layout">
+  <div className={descriptionImage ? "art-layout art-layout--description-image" : "art-layout"}>
             <div className="art-media-column">
               {artworkDetails?.mediaColumn?.map((item, index) => {
                 if (item.type === "image") {
@@ -200,6 +201,12 @@ const backToChapters = {
   </p>
 ))}
 
+
+  {descriptionImage && (
+    <div className="art-image art-description-image">
+      <SiteImage src={descriptionImage.src} alt={descriptionImage.alt || artwork.title} lazy />
+    </div>
+  )}
 
   {slug === "abduction" &&
     artworkDetails?.extraMedia?.map((item, index) =>

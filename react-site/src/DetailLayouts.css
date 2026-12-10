@@ -9,6 +9,18 @@
   margin: 20px auto 0;
 }
 
+.art-layout--description-image > * {
+  min-width: 0;
+}
+
+.art-description-image {
+  margin-top: 1.5rem;
+}
+
+.art-description-image img {
+  display: block;
+}
+
 .project-detail-header {
   max-width: 1148px;
   margin: 40px auto 0;
