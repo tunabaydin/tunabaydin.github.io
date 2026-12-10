@@ -32,7 +32,7 @@ export default function ArtGallery() {
               className="gallery-cover"
               src={artwork.image}
               srcSet={artwork.imageSrcSet}
-              sizes={artwork.imageSrcSet ? gallerySizes : undefined}
+              sizes={gallerySizes}
               priority={hash === "#home-art" && index < 4}
             />
 

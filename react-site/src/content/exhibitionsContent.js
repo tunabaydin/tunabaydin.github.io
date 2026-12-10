@@ -1,7 +1,8 @@
 export const upcomingExhibition = {
   venue: "Østerlie",
   city: "Trondheim",
-  image: "/assets/exhibitions/osterlie1.jpg",
+  // Set the public image URL here once the exhibition photo is uploaded.
+  image: null,
   map: "https://maps.app.goo.gl/r3WY9kNDyqMLZn4UA",
 };
 

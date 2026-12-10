@@ -9,6 +9,7 @@ export default {
   "/assets/art/cookie.jpg": [2614, 3079],
   "/assets/art/emulsion.jpg": [1227, 1369],
   "/assets/art/emulsiondecoration.jpg": [2705, 3429],
+  "/assets/art/emulsiondecoration-thumb-960.webp": [960, 1217],
   "/assets/art/jupiter.jpg": [2207, 2797],
   "/assets/art/jupiter2.jpg": [2098, 2093],
   "/assets/art/jupiterinspiration.jpg": [2020, 960],

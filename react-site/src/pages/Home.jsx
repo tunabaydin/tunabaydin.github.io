@@ -135,7 +135,7 @@ export default function Home() {
       <h1>{hero.workTitle}</h1>
 
       <SiteImage
-        src="/assets/art/emulsiondecoration.jpg"
+        src="/assets/art/emulsiondecoration-thumb-960.webp"
         carousel
         alt="Emulsion fine art print"
         className="etsy-feature-image"
