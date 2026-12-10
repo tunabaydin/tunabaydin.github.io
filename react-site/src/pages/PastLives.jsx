@@ -254,6 +254,7 @@ if (selectedChapter && !selectedChapter.artworkSlug) {
                     {chapter.image ? (
                       <SiteImage
                         src={chapter.image}
+                        thumbnailSizes="auto, (max-width: 520px) 90vw, (max-width: 800px) 45vw, 350px"
                         alt={chapter.title}
                         lazy
                       />

@@ -291,6 +291,7 @@ return matchesFilter && matchesSearch;
       >
         <SiteImage
           src={row.image || row.images?.[0]?.src}
+          thumbnailSizes="auto, (max-width: 520px) 90vw, (max-width: 800px) 45vw, 370px"
           alt={getLocalizedText(row.title)}
           lazy
         />
