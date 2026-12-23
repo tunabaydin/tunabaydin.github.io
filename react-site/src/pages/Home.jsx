@@ -127,35 +127,32 @@ export default function Home() {
 
           <ExhibitionSlide lang={lang} />
 
-          <div className="hero-slide hero-slide--intro" data-type="intro">
-  <div className="hero-overlay" />
-
-  <div className="hero-card-wrap">
-    <div className="card etsy-card">
-      <h1>{hero.workTitle}</h1>
-
-      <SiteImage
-        src="/assets/art/emulsiondecoration-thumb-960.webp"
-        carousel
-        alt="Emulsion fine art print"
-        className="etsy-feature-image"
-      />
-
-      <p>{hero.workText}</p>
-
-      <a
-        href="https://www.etsy.com/shop/TunaBaydinArt"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="etsy-shop-link"
-      >
-        {hero.workCta}
-      </a>
-    </div>
-  </div>
-</div>
-
-</div>
+          <div className="hero-slide hero-slide--intro hero-slide--etsy" data-type="intro">
+            <div className="hero-overlay" />
+            <div className="hero-card-wrap">
+              <div className="card etsy-card">
+                <h1>{hero.workTitle}</h1>
+                <div className="etsy-photo">
+                  <SiteImage
+                    src="/assets/art/emulsiondecoration-thumb-960.webp"
+                    carousel
+                    alt="Emulsion fine art print"
+                    className="etsy-feature-image"
+                  />
+                </div>
+                <p>{hero.workText}</p>
+                <a
+                  href="https://www.etsy.com/shop/TunaBaydinArt"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="etsy-shop-link"
+                >
+                  {hero.workCta}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <div className="hero-controls">
           <div className="hero-dots" id="hero-dots" role="group" aria-label="Carousel pagination">
